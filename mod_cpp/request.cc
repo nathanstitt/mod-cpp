@@ -19,7 +19,7 @@
 #include "mod_cpp/value_map.h"
 
 #include "mod_cpp/decode_query_args.h"
-
+#include "mod_cpp/user.h"
 
 #define ENV_READ_LEN 1024
 
@@ -30,10 +30,10 @@ request::request( request_rec *r ) :
 	// seems silly/dangerous to to do this, as output_buffer 
 	// isn't defined yet, but is needed to keep gcc 3.x happy
 	std::ostream( &output_buffer_ ),
-	values_( new request_values(M_GET == r->method_number ) ),
+	values_( new request_values( ( M_GET == r->method_number ) ) ),
 	output_buffer_( r ),
-	r_(r)
-	//	,user_cookie_( user_cookie::instance() )
+	r_(r),
+        recursion_count_( 0 )
 {
 
 	//	not sure where this should be set
@@ -41,6 +41,14 @@ request::request( request_rec *r ) :
 
 	this->rdbuf( &output_buffer_ );
 	std::cerr << "begin new request" << std::endl;
+
+	users::user_proxy up = users::user::find( 1 );
+	if ( up ){
+		*this << "Found user id 1\n";
+	} else {
+		*this << "Didn't find user id 1\n";
+	}
+
 	char *leftovers = 0;
 
 	std::string key,memory;
@@ -84,6 +92,11 @@ request::domain(){
 	return r_->server->server_hostname;
 }
 
+int
+request::inc_recursive_count(){
+	boost::recursive_mutex::scoped_lock scoped_lock( mutex_);
+	return ++recursion_count_;
+}
 
 value_map::value_type
 request::values(){

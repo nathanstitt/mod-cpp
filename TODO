@@ -1,3 +1,31 @@
+
+
+
+-------------------------- USER Perms Design -----------------------------
+
+
+
+both user and perms in a tree, simple unsigned int hash map for both
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+--------------------- templates design DONE ---------------------------
+
 <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0//EN" "http://www.w3.org/TR/REC-html40/strict.dtd">
 <? setvalues title="Great Page",color=white ?>
 <html>

@@ -31,13 +31,11 @@ namespace mod_cpp {
 
 		//! returns number of bytes written to client, -1 on failure
 		unsigned int flush_buffer();
-
 		void clear_buffer();
-
 		void set_buffered( bool val );
-
 		bool is_buffered();
 		void dump_node( value_map::value_type node, int depth = 0 );
+		int inc_recursive_count();
 		std::string domain();
 	private:
 		request(  request_rec *r );
@@ -53,7 +51,7 @@ namespace mod_cpp {
 		bool truncated_;
 		mutable boost::recursive_mutex mutex_;
 		gnu::hash_map<int,int,gnu::hash<int> > numeric_vals_;
-	
+		int recursion_count_;
 
 	};
 }

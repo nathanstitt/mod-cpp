@@ -9,10 +9,13 @@
 #include <unistd.h>
 #include "config.h"
 #include <boost/lexical_cast.hpp>
+#include <boost/tokenizer.hpp>
 #include <iostream>
 
 static std::string tmpl_dir_;
 static time_t tmpl_cache_time_ = 0;
+
+static mod_cpp::html_snippet::value_type snippets_cache_;
 
 std::string&
 mod_cpp::tmpl_dir(){
@@ -24,10 +27,12 @@ bool
 set_tmpl_dir( const char* location ){
 	if ( !  access( location,R_OK | X_OK ) ){
 		tmpl_dir_ = location;
+		snippets_cache_.set( new mod_cpp::html_snippet( location ) );
 		return true;
 	}  else {
 		return false;
 	}
+
 }
 
 
@@ -47,4 +52,37 @@ set_tmpl_cache_minutes( const char* minutes ) {
 time_t
 mod_cpp::tmpl_cache_seconds(){
 	return tmpl_cache_time_;
+}
+
+mod_cpp::html_snippet::value_type
+mod_cpp::get_html_snippet( const std::string& location ){
+	boost::escaped_list_separator<char> sep( '\\',  '/', '\"');
+	boost::tokenizer< boost::escaped_list_separator<char> > tok( location, sep );
+	bool success = true;
+	html_snippet::value_type cur_loc = snippets_cache_;
+	boost::tokenizer< boost::escaped_list_separator<char> >::iterator file = tok.begin();
+	for( ; tok.end() != file; ++file ){
+		html_snippet::iterator it = cur_loc->find( *file );
+		if (  cur_loc->end() == it ){
+			success = false;
+			break;
+		} else {
+			cur_loc = (*it).second;
+		}
+	}
+	if ( ( success == false ) && ++file == tok.end() ){
+		html_snippet::iterator it = cur_loc->find( "index.html" );
+		if (  cur_loc->end() != it ){
+			cur_loc = (*it).second;
+			success = true;
+		}
+	}
+
+	if ( success ){
+		return cur_loc;
+	} else {
+		return html_snippet::value_type();
+	}
+	
+
 }

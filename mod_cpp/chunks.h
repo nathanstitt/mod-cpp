@@ -23,5 +23,6 @@
 #include "mod_cpp/chunks_text.h"
 #include "mod_cpp/chunks_loop.h"
 #include "mod_cpp/chunks_endloop.h"
+#include "mod_cpp/chunks_include.h"
 
 #endif // _MOD_CPP_CHUNKS_H_

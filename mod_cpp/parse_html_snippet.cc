@@ -153,6 +153,8 @@ get_command( const std::string &command, unsigned int line_number, const mod_cpp
 		ret_val = get_loop_stmt( remainder, line_number, it_end );
 	} else if ( "endloop" == command_type ) {
 		ret_val = new mod_cpp::chunks::endloop( line_number, it_end );
+	} else if ( "include" == command_type ) {
+		ret_val = new mod_cpp::chunks::include( line_number, it_end, remainder );
 	} else {
 		ret_val = new mod_cpp::chunks::text( line_number, it_end, "<b>[ unknown command ]</b>" );
 	}

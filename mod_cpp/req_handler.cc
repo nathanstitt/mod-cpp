@@ -30,7 +30,10 @@ mod_cpp_call_handler( request_rec *r ) {
 
 
 	if ( ! snip ){
-		snip = new mod_cpp::html_snippet("out.html");
+		mod_cpp::html_snippet::value_type a = mod_cpp::get_html_snippet("out.html");
+		if ( a ){
+			snip = dynamic_cast<mod_cpp::html_snippet*>( &(*a) );
+		}
 	}
 
 	mod_cpp::request req(r);

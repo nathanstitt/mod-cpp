@@ -26,7 +26,9 @@ chunks_gt_ifstmt.cc \
 chunks_lt_ifstmt.cc \
 chunks_loop.cc \
 chunks_endloop.cc \
-chunks_endif.cc
+chunks_endif.cc \
+chunks_include.cc \
+user.cc 
 
 libmod_cpp_la_LDFLAGS = -rdynamic -ltmplsql -lomnithread  -lstdc++ -lcppunit
 

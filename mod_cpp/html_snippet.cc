@@ -16,7 +16,7 @@
 using namespace mod_cpp;
 
 html_snippet::html_snippet( const std::string location ) : 
-	location_ (  tmpl_dir() + "/" + location )
+	location_ (  location )
 {
 	last_read_time_ = time(0);
 	this->refresh( true );

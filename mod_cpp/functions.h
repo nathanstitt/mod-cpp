@@ -10,6 +10,7 @@
 
 #include <string>
 #include <time.h>
+#include "mod_cpp/html_snippet.h"
 
 extern "C" {
 	bool set_tmpl_dir( const char* location );
@@ -20,7 +21,7 @@ extern "C" {
 namespace mod_cpp {
 	extern std::string& tmpl_dir();
 	extern time_t tmpl_cache_seconds();
-
+	extern html_snippet::value_type get_html_snippet( const std::string &location );
 
 }
 
