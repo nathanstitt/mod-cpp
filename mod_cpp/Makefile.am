@@ -2,6 +2,7 @@ CLEANFILES = .libs/libmod_cpp.so *~
 
 libmod_cpp_la_SOURCES = \
 apache_interface.c \
+values.cc \
 req_handler.cc \
 functions.cc \
 parameter.cc \

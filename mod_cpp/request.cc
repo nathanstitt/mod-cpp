@@ -26,7 +26,7 @@ request::request( request_rec *r ) :
 	// seems silly/dangerous to to do this, as output_buffer 
 	// isn't defined yet, but is needed to keep gcc 3.x happy
 	std::ostream( &output_buffer_ ),
-	env_( env_values( ( M_GET == r_->method_number ) ) ),
+	env_( new env_values( ( M_GET == r_->method_number ) ) ),
 	output_buffer_( r ),
 	r_(r)
 	//	,user_cookie_( user_cookie::instance() )
@@ -36,10 +36,29 @@ request::request( request_rec *r ) :
 	//	ap_set_content_type( r_ , "text/html" );
 
 	this->rdbuf( &output_buffer_ );
+
+
+	values_proxy root = values::root();
+	if ( ! root ){
+		// FIXME - do something meaningfull here
+	}
+
+	values::iterator it = root.find("request");
+	if ( it == root.end() ){
+		it = root.insert("request",values::value_type( env_ ) );
+	} else {
+		// FIXME - an error occured somewhere, becouse the request branch is persisting between requests
+	}
+
+
 	std::string cur_env;
-	value_list *cur_value=0;
+
+
+
+
 	int len_read=0;
 	ap_setup_client_block(r_, REQUEST_CHUNKED_ERROR);
+
 
 	if( ( r_->method_number == M_POST ) || ( r_->method_number == M_PUT ) ) {
 		char buf[ENV_READ_LEN];
@@ -49,14 +68,14 @@ request::request( request_rec *r ) :
 		}
 	} else {
 		if (r_->args)
-			this->decode( r_->args,&cur_value,cur_env );
+			this->decode( r_->args,&it,cur_env );
 	}
 }
 
 
 
 void
-request::decode( char *ch, value_list **cur_value, std::string& current ){
+request::decode( char *ch, values_proxy &cur_value, std::string& current ){
 
 	// basic steps in alogorith taken from: http://www.papillion.ne.us/~sthomas/cgi_in_c.html
 	// I like this better than the examples given on chap 11 of the eagle book, as using that method

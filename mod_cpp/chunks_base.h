@@ -41,12 +41,8 @@ namespace mod_cpp {
 			iterator end_;
 		private:
 			unsigned int line_number_;
-
-
 		};
-
 	}
-
 }
 
 #endif // _MOD_CPP_CHUNKS_BASE_H_

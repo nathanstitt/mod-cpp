@@ -9,17 +9,19 @@
 #ifndef _MOD_CPP_ENV_VALUES_H_
 #define _MOD_CPP_ENV_VALUES_H_
 
-#include "mod_cpp/value_map.h"
+#include "mod_cpp/values.h"
 
 
 namespace mod_cpp {
-	class env_values : public value_map {
+	class env_values : public values {
 
 	public:
 		env_values( bool is_get = true );
 
 		//! is request method get?
 		bool is_get();
+
+		env_values* new_value_type();
 	private:
 		bool is_get_;
 

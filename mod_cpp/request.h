@@ -15,6 +15,7 @@
 #include "mod_cpp/env_values.h"
 
 #include "mod_cpp/apache_interface.h"
+#include "mod_cpp/values.h"
 
 namespace mod_cpp {
 	class parameter;
@@ -38,7 +39,7 @@ namespace mod_cpp {
 
 		bool is_buffered();
 
-		value_list* get_value( const std::string& key );
+		values_proxy get_value( const std::string& key );
 
 		std::string domain();
 	private:
@@ -46,15 +47,13 @@ namespace mod_cpp {
 
 		~request();
 
-		env_values env_;
-
 		output_buffer output_buffer_;
-
+		env_values_ *env_;
 		request_rec *r_;
 
 		bool truncated_;
 
-		void decode(  char *ch, value_list **value, std::string& current );
+		void decode(  char *ch, values_proxy &vals, std::string& current );
 
 	};
 }

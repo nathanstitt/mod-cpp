@@ -26,3 +26,7 @@ env_values::is_get() {
 }
 
 
+env_values*
+env_values::new_value_type(){
+	return new env_values( is_get_ );
+}
