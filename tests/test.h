@@ -6,9 +6,20 @@
  */
 
 #include "mod_cpp/page_snippet.h"
-#include "mod_cpp/shared_ptr.h"
+
+
+#ifndef _TEST_H_
+#define _TEST_H_
+
+class test_runner : public mod_cpp::page_snippet {
+public:
+	virtual void output_yourself( mod_cpp::request& req );
+};
 
 
 extern "C" {
 	extern mod_cpp::page_snippet* test_harness();
 }
+
+
+#endif // _TEST_H_

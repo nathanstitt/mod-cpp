@@ -7,19 +7,8 @@
 
 #include "mod_cpp/page_snippet.h"
 
+
 using namespace mod_cpp;
-
-std::ostream &
-::operator << ( std::ostream& out_stream, mod_cpp::page_snippet& ps ){
-
-	ps.output_yourself(out_stream);
-
-	for ( std::list<page_snippet::children>::const_iterator it = ps.children_.begin();
-	      it != ps.children_.end(); it++ ){
-		out_stream << (*(*it).child);
-	}
-	return out_stream;
-}
 
 bool
 page_snippet::add_snippet( const ptr& snippet,const std::list<parameter>& p ){
@@ -31,8 +20,18 @@ page_snippet::add_snippet( const ptr& snippet,const std::list<parameter>& p ){
 }
 
 void
-page_snippet::output_yourself( std::ostream& out_stream ){
+page_snippet::output_yourself( request& req ) {
+	req << "ouputing myself " << this << std::endl;
+	this->output_children( req );
+}
 
+void
+page_snippet::output_children( request& req ){
+	
+	for ( std::list<page_snippet::children>::const_iterator it = children_.begin();
+	      it != children_.end(); it++ ){
+		(*it).child->output_yourself( req );
+	}
 }
 
 page_snippet::page_snippet(){

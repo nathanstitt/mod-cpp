@@ -9,8 +9,34 @@
 #include "test.h"
 
 
+
+#include <cppunit/ui/text/TestRunner.h>
+#include <cppunit/TestResult.h> 
+#include <cppunit/TestResultCollector.h>
+#include <cppunit/TextOutputter.h>
+
+
 mod_cpp::page_snippet*
 test_harness(){
-	mod_cpp::page_snippet *ret = new mod_cpp::page_snippet;
-	return ret;
+
+	test_runner *runner = new test_runner();
+
+	return runner;
+}
+
+
+void
+test_runner::output_yourself(  mod_cpp::request& req ) {
+	req << "Testing\n";
+	req.dump();
+
+	req << "---------------------------------------------------\n";
+
+ 	CppUnit::TestResultCollector *result = new CppUnit::TestResultCollector;
+ 	CppUnit::TextOutputter *outputter = new CppUnit::TextOutputter( result, req );
+  	CppUnit::TextUi::TestRunner runner( outputter );
+
+	runner.run();
+
+	req << "---------------------------------------------------\n";
 }

@@ -5,23 +5,17 @@
  * See file COPYING for use and distribution permission.
  */
 
-
+#include "mod_cpp/page_snippet.h"
 #include "mod_cpp/apache_interface.h"
 #include "mod_cpp/request.h"
 #include "config.h"
-
-#include <cppunit/ui/text/TestRunner.h>
-#include <cppunit/TestResult.h> 
-#include <cppunit/TestResultCollector.h>
-#include <cppunit/TextOutputter.h>
+#include "mod_cpp/modules.h"
 
 int
 mod_cpp_call_handler( request_rec *r ) {
 	if ( strcmp(r->handler, "mod_cpp_call_handler") ) {
 		return DECLINED;
 	}
-
-	char *tok_cntx;
 
 	std::string server = ap_get_server_version();
 	server += " (";
@@ -31,27 +25,25 @@ mod_cpp_call_handler( request_rec *r ) {
 	server += ")";
 	apr_table_setn(r->headers_out, "Server", server.c_str() );
 
-	char* top_lev_req = apr_strtok( r->path_info, "/", &tok_cntx);
-
-	
-	char *pa = r->path_info;
-	pa++;
 
 	mod_cpp::request req(r);
 
+	char *pi = r->path_info;
+	pi++;
 
-	req << r->path_info << ":" << pa << ":" << top_lev_req << "\n";
+	mod_cpp::page_snippet *ps = get_snippet( pi );
 
-// 	CppUnit::TestResultCollector *result = new CppUnit::TestResultCollector;
-// 	CppUnit::TextOutputter *outputter = new CppUnit::TextOutputter( result, req );
+	int ret_code = DECLINED;
+	try {
+		if ( ps ){
+			req << *ps;
+			ret_code = OK;
+		}
+	}
 
-//  	CppUnit::TextUi::TestRunner runner( outputter );
-
-// 	runner.run();
-
-
-// 	req.dump();
-
-	return OK;
+	catch ( ... ) {
+		req << "Execption!\n";
+	}
+	return ret_code;
 }
 

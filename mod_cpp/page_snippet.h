@@ -11,20 +11,19 @@
 #include <iostream>
 #include <list>
 
-#include "shared_ptr.h"
-#include "parameter.h"
+#include "boost/shared_ptr.hpp"
+#include "mod_cpp/parameter.h"
+#include "mod_cpp/request.h"
 
 namespace mod_cpp {
 	class page_snippet;
 }
 
-std::ostream & operator << ( std::ostream& out_stream, mod_cpp::page_snippet& ps );
-
 namespace mod_cpp {
 	class page_snippet {
 	public:
-		typedef shared_ptr<page_snippet> ptr;
-		friend ::std::ostream & ::operator << ( ::std::ostream& out_stream,  ::mod_cpp::page_snippet& ps );
+		typedef boost::shared_ptr<page_snippet> ptr;
+		
 
 		bool add_snippet( const ptr& snippet,const std::list<parameter>& p );
 
@@ -33,11 +32,14 @@ namespace mod_cpp {
 		page_snippet();
 
 		virtual ~page_snippet();
-	protected:
-		void virtual output_yourself( std::ostream& out_stream );
+
+		void virtual output_yourself( request& req );
+
 	private:
+
+		void output_children( request& req );
 		struct children {
-			shared_ptr<page_snippet> child;
+			ptr child;
 			std::list<parameter> parameters;
 		};
 		
@@ -48,6 +50,12 @@ namespace mod_cpp {
 
 }
 
+inline
+mod_cpp::request &
+operator << ( mod_cpp::request& req, mod_cpp::page_snippet& ps ){
+	ps.output_yourself( req );
+	return req;
+}
 
 
 #endif //  _MOD_CPP_PAGE_SNIPPET_H_

@@ -18,6 +18,6 @@ extern "C" {
 }
 
 
-extern mod_cpp::page_snippet* get_snippet( const std::string& name );
+extern mod_cpp::page_snippet* get_snippet( const char* name );
 
 #endif // _MOD_CPP_MODULES_H_

@@ -30,17 +30,17 @@ struct eqstr {
 	}
 };
 
-static gnu::hash_map<const char*,mod_cpp::page_snippet*,gnu::hash<const char*>,eqstr > modules_hash;
+gnu::hash_map<const char*,mod_cpp::page_snippet*,gnu::hash<const char*>,eqstr > modules_hash;
 
 const char* 
 load_module( const char* name, const char* path_to_so ){
 
 	omni_mutex_lock l( modules_mutex );
 
-	std::cerr << name << ":" << modules_hash.count(name) << "\n";
-	if ( modules_hash.count(name) ){
-		ap_log_error(APLOG_MARK, APLOG_CRIT, 0, NULL,"%s is already loaded", name);
-		return "attempted to load module twice";
+	mod_cpp::page_snippet *s = get_snippet( name );
+	if ( s ){
+		ap_log_error(APLOG_MARK,APLOG_ERR, 0, NULL,"%s is already loaded %d", name,modules_hash.count(name));
+		return NULL;
 	}
 
 	void *dlhandle = NULL;
@@ -72,9 +72,10 @@ load_module( const char* name, const char* path_to_so ){
 
 
 mod_cpp::page_snippet*
-get_snippet( const std::string& name ){
+get_snippet( const char* name ){
 	mod_cpp::page_snippet *ret_val = 0;
-	gnu::hash_map<const char*,mod_cpp::page_snippet*,gnu::hash<const char*>,eqstr >::iterator it = modules_hash.find( name.c_str() );
+
+	gnu::hash_map<const char*,mod_cpp::page_snippet*,gnu::hash<const char*>,eqstr >::iterator it = modules_hash.find( name );
 
 	if ( modules_hash.end() != it ){
 		ret_val = (*it).second;
