@@ -8,7 +8,8 @@ parameter.cc \
 output_buffer.cc \
 request.cc \
 page_snippet.cc \
-modules.cc
+modules.cc \
+env_values.cc
 
 libmod_cpp_la_LDFLAGS = -rdynamic -ltmplsql -lomnithread -lstdc++ -lcppunit
 

@@ -6,8 +6,10 @@
  */
 
 
+#include "mod_cpp/apache_interface.h"
 
-#include "apache_interface.h"
+
+extern const char* load_module( const char* name, const char* path_to_so );
 
 int set_tmpl_dir( const char* );
 

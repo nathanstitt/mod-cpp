@@ -7,8 +7,8 @@
 
 
 #include "test.h"
-
-
+#include "mod_cpp/html.h"
+#include "config.h"
 
 #include <cppunit/ui/text/TestRunner.h>
 #include <cppunit/TestResult.h> 
@@ -18,19 +18,27 @@
 
 mod_cpp::page_snippet*
 test_harness(){
-
 	test_runner *runner = new test_runner();
-
 	return runner;
 }
 
 
 void
 test_runner::output_yourself(  mod_cpp::request& req ) {
-	req << "Testing\n";
+	req << DOCTYPE_HTML_4_0S << "<html>\n" 
+	    << mod_cpp::br 
+	    << mod_cpp::begin_title
+	    << PACKAGE << " " << VERSION << " information page"
+	    << mod_cpp::end_title
+	    << "\n"
+	    << "<body bgcolor=\"white\">\n"
+	    << "<strong>Test Harness</strong>" << std::endl;
+
 	req.dump();
 
-	req << "---------------------------------------------------\n";
+	req << "<p>"
+	    << "---------------------------------------------------"
+	    << "<p>";
 
  	CppUnit::TestResultCollector *result = new CppUnit::TestResultCollector;
  	CppUnit::TextOutputter *outputter = new CppUnit::TextOutputter( result, req );
@@ -38,5 +46,6 @@ test_runner::output_yourself(  mod_cpp::request& req ) {
 
 	runner.run();
 
-	req << "---------------------------------------------------\n";
+	req << "---------------------------------------------------\n"
+	    << "</body></html>\n";
 }
