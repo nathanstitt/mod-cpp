@@ -28,14 +28,16 @@ mod_cpp_call_handler( request_rec *r ) {
 
 
 	mod_cpp::request req(r);
-	req << "Cache Timeout set to: " << mod_cpp::tmpl_cache_time().minutes() << " Minutes\n";
+	req << "Cache Timeout set to: " << ( mod_cpp::tmpl_cache_time() / 60 ) << " Minutes\n";
 
 
 	mod_cpp::html_snippet snip("out.html");
 	req << "Loaded out.html - status is: " << snip.good() << std::endl;
 
+	req << snip;
+
 	try {
-		req.dump();
+		//		req.dump();
 	}
 	catch (	mod_cpp::values_proxy::bad_dref ) {
 		req << "Caught bad pointer dereference\n";

@@ -21,11 +21,14 @@ split_values( const std::string& str );
 mod_cpp::chunks::base*
 get_command( const std::string &command, unsigned int line_number, const mod_cpp::chunks::base::iterator& end );
 
+mod_cpp::chunks::base*
+get_if_stmt(  const std::string &command, unsigned int line_number, const mod_cpp::chunks::base::iterator& end );
+
 mod_cpp::chunks::base::storage_type
 mod_cpp::parse_html_snippet( std::ifstream& file ){
 
 	mod_cpp::chunks::base::storage_type chunks;
-	bool in_command;
+	bool in_command = false;
 	std::string memory;
 	char  lch,ch;
 	lch = ' ';
@@ -38,16 +41,19 @@ mod_cpp::parse_html_snippet( std::ifstream& file ){
 			++line_number;
 		}
 
-		if ( '<' == lch && '?' == ch ) {
+		if ( '<' == lch && '?' == ch && false == in_command ) {
 			in_command = true;
 			if ( memory.size() > 2 ) {
 				memory.resize( memory.size() - 1 );
 				chunks.push_back ( new mod_cpp::chunks::text( line_number, chunks.end(), memory ) );
 			}
 			memory.clear();
+			if ( file ) {
+				ch = file.get();
+			}
 		}
 
-		if ( '?' == lch && '>' == ch &&  true == in_command ) {
+		if ( '?' == lch && '>' == ch && true == in_command ) {
 			in_command = false;
 			if ( memory.size() > 2 ) {
 				memory.resize( memory.size() - 1 );
@@ -58,7 +64,11 @@ mod_cpp::parse_html_snippet( std::ifstream& file ){
 					// FIXME need to do error handling here
 				}
 			}
+
 			memory.clear();
+			if ( file ) {
+				ch = file.get();
+			}
 		}
 
 
@@ -67,7 +77,18 @@ mod_cpp::parse_html_snippet( std::ifstream& file ){
 
 	}
 
+	if ( memory.size() > 1 ) {
+		memory.resize( memory.size() - 1 );
+		chunks.push_back ( new mod_cpp::chunks::text( line_number, chunks.end(), memory ) );
+	}
+
 	return chunks;
+}
+
+mod_cpp::chunks::base*
+get_if_stmt(  const std::string &command, unsigned int line_number, const mod_cpp::chunks::base::iterator& end ) {
+
+	return 0;
 }
 
 
@@ -75,20 +96,32 @@ mod_cpp::chunks::base*
 get_command( const std::string &command, unsigned int line_number, const mod_cpp::chunks::base::iterator& it_end ){
 	mod_cpp::chunks::base* ret_val = 0;	
 
-
 	std::string::size_type begin =  command.find_first_not_of(" ");
-	std::string::size_type end   =  command.find_first_of( ' ', begin );
+	std::string::size_type end   =  command.find_first_of( ' ', begin )-1;
 	std::string command_type = command.substr( begin,end );
-	std::string remainder = strip_beg_end_spaces( command.substr( end,command.length()+1 )  );
+	std::string remainder = strip_beg_end_spaces( command.substr( end+1,command.length()+1 )  );
 
+// 	std::string tmp = "|";
+// 	tmp += command_type;
+// 	tmp += "|";
+// 	tmp += command;
+// 	tmp += "|";
+// 	tmp += "|";
+// 	tmp += remainder;
+// 	tmp += "|";
+// 	return  new mod_cpp::chunks::text( line_number, it_end, tmp );
+ 
 	if ( "setvalues" == command_type ) {
 		ret_val = new mod_cpp::chunks::setvalues( line_number,  it_end, split_values( remainder  ) );
 	} else if ( "print" == command_type ) {
 		ret_val = new mod_cpp::chunks::print( line_number, it_end, remainder );
+	} else if ( "if" == command_type ) {
+		ret_val = get_if_stmt( remainder, line_number, it_end );
 	}
 
 	return ret_val;
 }
+
 
 
 mod_cpp::value_map
@@ -123,5 +156,5 @@ split_values( const std::string& str ) {
 
 std::string
 strip_beg_end_spaces( const std::string& str ){
-	return str.substr( str.find_first_not_of(" "), str.find_last_not_of(" ")+1 );
+	return str.substr( str.find_first_not_of(" "), str.find_last_not_of(" ") );
 }

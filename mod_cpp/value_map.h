@@ -40,12 +40,13 @@ namespace mod_cpp {
 		bool empty() const;
 
 		iterator begin();
-
 		const_iterator begin() const;
 
 		iterator end();
 		const_iterator end() const;
 		
+		void merge( const value_map &vm );
+
 		iterator insert( const std::string &value );
 
 		iterator insert( const std::string &key, const value_type &proxy );

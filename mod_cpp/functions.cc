@@ -7,10 +7,11 @@
 
 #include "functions.h"
 #include <unistd.h>
-
+#include "config.h"
+#include "boost/lexical_cast.hpp"
 
 static std::string tmpl_dir_;
-static boost::posix_time::time_duration tmpl_cache_time_;
+static time_t tmpl_cache_time_;
 
 std::string&
 mod_cpp::tmpl_dir(){
@@ -34,7 +35,7 @@ bool
 set_tmpl_cache_minutes( const char* minutes ) {
 	bool ret_val = true;
 	try {
-		tmpl_cache_time_ = boost::posix_time::minutes( boost::lexical_cast<long>(minutes) );
+		tmpl_cache_time_ = boost::lexical_cast<time_t>(minutes);
 	}
 	catch( boost::bad_lexical_cast &) {
 		ret_val = false;
@@ -42,7 +43,7 @@ set_tmpl_cache_minutes( const char* minutes ) {
 	return ret_val;
 }
 
-const boost::posix_time::time_duration&
+time_t
 mod_cpp::tmpl_cache_time(){
 	return tmpl_cache_time_;
 }

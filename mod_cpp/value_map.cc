@@ -55,6 +55,16 @@ value_map::end() const {
 	return const_iterator( values_.end() );
 }
 
+void
+value_map::merge( const value_map &vm ){
+	for ( iterator it = vm.begin(); vm.end() != it; ++it ){
+		
+
+	}
+
+}
+
+
 value_map::iterator
 value_map::insert( const std::string &value ){
 	return this->insert( value, value_type() );

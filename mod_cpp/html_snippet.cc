@@ -9,27 +9,24 @@
 #include "mod_cpp/html_snippet.h"
 #include "mod_cpp/functions.h"
 #include "mod_cpp/parse_html_snippet.h"
-#include "boost/date_time/posix_time/posix_time.hpp"
-#include "boost/date_time/year_month_day.hpp"
-#include "boost/date_time/gregorian/gregorian.hpp"
-#include "boost/date_time/date_parsing.hpp"
 #include <fstream>
 #include <iostream>
+#include "config.h"
 
 using namespace mod_cpp;
 
 html_snippet::html_snippet( const std::string location ) : 
-	location_ (  tmpl_dir() + "/" + location ),
-	last_read_time_ ( boost::posix_time::second_clock::local_time() )
+	location_ (  tmpl_dir() + "/" + location )
 {
 	this->refresh( true );
 }
 
 bool
 html_snippet::refresh( bool force ){
-	if ( ( ( last_read_time_ + tmpl_cache_time() ) > boost::posix_time::second_clock::local_time() ) || force ) {
+	if ( ( ( last_read_time_ + tmpl_cache_time() ) > time(0) ) || force ) {
 		std::ifstream file( location_.c_str() );
 		if ( file.is_open() ){
+			this->clear_chunks();
 			chunks_ = parse_html_snippet( file );
 			good_=chunks_.size();
 		} else {
@@ -37,7 +34,7 @@ html_snippet::refresh( bool force ){
 		}
 		file.close();
 		if ( good_ ){
-			last_read_time_ = boost::posix_time::second_clock::local_time();
+			last_read_time_ = time(0);
 		}
 	}
 	return true;
@@ -48,9 +45,9 @@ html_snippet::good(){
 	return good_;
 }
 
-boost::posix_time::time_duration
+time_t
 html_snippet::age(){
-	return boost::posix_time::second_clock::local_time() - last_read_time_;
+	return time(0) - last_read_time_;
 }
 
 html_snippet::const_iterator
@@ -83,4 +80,22 @@ html_snippet::find( const std::string& key ) {
 snippet_args&
 html_snippet::args() {
 	return args_;
+}
+
+
+void
+html_snippet::output_yourself( request& req ) {
+	req << "ouputing html_snippet - one vals " << this << std::endl;
+	for ( chunks::base::storage_type::iterator it=chunks_.begin(); it != chunks_.end(); ++it ){
+		(*it)->output( req, *this );
+	}
+
+}
+
+void
+html_snippet::clear_chunks(){
+	for ( chunks::base::storage_type::iterator it=chunks_.begin(); it != chunks_.end(); ++it ){
+		delete ( *it );
+	}
+	chunks_.clear();
 }

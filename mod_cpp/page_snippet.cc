@@ -24,12 +24,12 @@ page_snippet::good() {
 
 void
 page_snippet::output_yourself( request& req, value_map& vals ) {
-	req << "ouputing myself " << this << std::endl;
+	req << "ouputing myself two vals " << this << std::endl;
 }
 
 void
 page_snippet::output_yourself( request& req ) {
-	req << "ouputing myself " << this << std::endl;
+	req << "ouputing myself one vals " << this << std::endl;
 }
 
 page_snippet*

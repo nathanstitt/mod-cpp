@@ -9,7 +9,7 @@
 #define _FUNCTIONS_H_
 
 #include <string>
-#include "boost/date_time/posix_time/posix_time.hpp"
+#include <time.h>
 
 extern "C" {
 	bool set_tmpl_dir( const char* location );
@@ -19,7 +19,7 @@ extern "C" {
 
 namespace mod_cpp {
 	extern std::string& tmpl_dir();
-	extern const boost::posix_time::time_duration& tmpl_cache_time();
+	extern time_t tmpl_cache_time();
 }
 
 #endif // _FUNCTIONS_H_

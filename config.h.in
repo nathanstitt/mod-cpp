@@ -1,5 +1,8 @@
 /* config.h.in.  Generated from configure.in by autoheader.  */
 
+/* make boost date_time libs inline */
+#undef DATE_TIME_INLINE
+
 /* is building in debug mode enabled. */
 #undef DEBUG
 
@@ -65,5 +68,3 @@
 
 /* Version number of package */
 #undef VERSION
-
-#undef DATE_TIME_INLINE

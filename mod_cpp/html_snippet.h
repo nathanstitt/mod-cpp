@@ -12,7 +12,6 @@
 #include "mod_cpp/page_snippet.h"
 #include "mod_cpp/snippet_args.h"
 #include "mod_cpp/chunks_base.h"
-#include "boost/date_time/posix_time/posix_time_types.hpp"
 
 namespace mod_cpp {
 
@@ -23,7 +22,7 @@ namespace mod_cpp {
 
 		html_snippet( const std::string location );
 
-		boost::posix_time::time_duration age(); // seconds old the object is
+		time_t age(); // seconds old the object is
 
 		virtual const_iterator find( const std::string& key ) const;
 		virtual iterator find( const std::string& key );
@@ -31,13 +30,16 @@ namespace mod_cpp {
 		bool refresh( bool force = false );
 		virtual bool good();
 
+		void virtual output_yourself( request& req );
+
 		snippet_args &args();
 	private:
 		std::string location_;
-		boost::posix_time::ptime last_read_time_;
+		time_t last_read_time_;
 		bool good_;
 		chunks::base::storage_type chunks_;
 		snippet_args args_;
+		void clear_chunks();
 	};
 }
 

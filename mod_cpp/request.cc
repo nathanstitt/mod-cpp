@@ -110,12 +110,12 @@ request::dump(){
 	      << "Recieved: " <<  values_.size() << "  elements\n" << br 
 	      << "<ol>\n";
 
-	for ( value_map::const_iterator it = values_.begin(); it != values_.end(); it++ ) {
+	for ( value_map::const_iterator it = values_.begin(); it != values_.end(); ++it ) {
  		*this << "    <li>" << (*it).first << " - ";
 		if ( (*it).second ) {
 			*this << (*it).second->size() << " values</li>\n";
 			*this << "        <ul>\n";
-			for ( value_map::const_iterator val = (*it).second->begin(); val != (*it).second->end(); val++ ){
+			for ( value_map::const_iterator val = (*it).second->begin(); val != (*it).second->end(); ++val ){
 				*this << "        <li>" << (*val).first << "</li>\n";
 			}
 			*this << "        </ul>\n";

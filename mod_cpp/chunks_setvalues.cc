@@ -22,6 +22,7 @@ setvalues::setvalues( unsigned int line_number, const iterator& end, const value
 
 setvalues::iterator
 setvalues::output( request& stream, value_map &vals ){
+	stream << " OUTPUTING SETVALUES ";
 	//	values_.merge( vals );
 	return self_++;
 }

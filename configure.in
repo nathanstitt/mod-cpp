@@ -37,21 +37,14 @@ dnl --------------------------------
 AC_SUBST(LIBRARY_VERSION)
 
 PACKAGE=$LIBRARY_NAME
+
 AC_DEFINE_UNQUOTED( PACKAGE, "${PACKAGE}" )
-AC_DEFINE_UNQUOTED( DATE_TIME_INLINE,1 );
-
-AC_DEFINE( DATE_TIME_INLINE , 1, [ make boost date_time inline ])
-
-
-AH_TEMPLATE([CRAY_STACKSEG_END],
-            [Define to one of _getb67, GETB67, getb67
-             for Cray-2 and Cray-YMP systems.  This
-             function is required for alloca.c support
-             on those systems.])
-
-
-
 AC_SUBST(LIBRARY_NAME)
+
+DATE_TIME_INLINE=1
+AC_DEFINE( DATE_TIME_INLINE,1)
+AC_SUBST(DATE_TIME_INLINE)
+AH_TEMPLATE( [DATE_TIME_INLINE],[ make boost date_time libs inline] )
 
 PACKAGE_NAME=$LIBRARY_NAME
 
@@ -63,7 +56,9 @@ AC_SUBST(RELEASE)
 AC_SUBST(VERSION)
 
 AC_DEFINE_UNQUOTED(VERSION, "${VERSION}")
-
+AC_SUBST(MAJOR_VERSION)
+AC_SUBST(MINOR_VERSION)
+AC_SUBST(MICRO_VERSION)
 AH_TEMPLATE([MAJOR_VERSION],[major version number of package.])
 AH_TEMPLATE([MINOR_VERSION],[minor version number of package.])
 AH_TEMPLATE([MICRO_VERSION],[micro version number of package.])
@@ -92,6 +87,7 @@ AC_ARG_ENABLE(debug,
 OPTIMIZATION="-O2"
 
 if test x$debug = xtrue; then
+	AC_DEFINE(DEBUG,1)
 	AH_TEMPLATE([DEBUG],[is building in debug mode enabled.])
 	OPTIMIZATION="-g"
 fi
