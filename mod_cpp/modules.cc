@@ -9,7 +9,7 @@
 
 #include "mod_cpp/modules.h"
 
-#include "mod_cpp/hash_map.h"
+#include "mod_cpp/gnu.h"
 #include "dlfcn.h"
 
 #include "httpd.h"

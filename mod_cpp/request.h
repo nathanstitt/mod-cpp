@@ -11,7 +11,7 @@
 
 
 #include "mod_cpp/output_buffer.h"
-#include "mod_cpp/hash_map.h"
+#include "mod_cpp/gnu.h"
 #include "mod_cpp/env_values.h"
 
 #include "mod_cpp/apache_interface.h"

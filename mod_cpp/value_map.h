@@ -8,7 +8,7 @@
 #ifndef _MOD_CPP_VALUE_MAP_H_
 #define _MOD_CPP_VALUE_MAP_H_
 
-#include "mod_cpp/hash_map.h"
+#include "mod_cpp/gnu.h"
 #include "mod_cpp/value_list.h"
 
 namespace mod_cpp {
