@@ -17,8 +17,8 @@
 
 #include "omnithread.h"
 #include <iostream>
-
-
+#include "mod_cpp/values_proxy.h"
+#include "mod_cpp/values.h"
 
 typedef mod_cpp::page_snippet* (*snippet_func)();
 

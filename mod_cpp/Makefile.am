@@ -9,6 +9,7 @@ output_buffer.cc \
 request.cc \
 page_snippet.cc \
 modules.cc \
+values_proxy.cc \
 env_values.cc \
 html_snippet.cc \
 chunks_base.cc \
