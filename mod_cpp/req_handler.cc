@@ -39,11 +39,11 @@ mod_cpp_call_handler( request_rec *r ) {
 	server += ")";
 	apr_table_setn(r->headers_out, "Server", server.c_str() );
 
-	if ( r->content_type && strcmp(r->content_type, "text/html") && strcmp(r->content_type, "text/plain") ) {
-		std::cout << "NO HANDLE " << r->content_type << std::endl;
-		ap_rputs( r->content_type, r );
-		return OK;
-	}
+// 	if ( r->content_type && strcmp(r->content_type, "text/html") && strcmp(r->content_type, "text/plain") ) {
+// 				std::cout << "NO HANDLE " << r->content_type << std::endl;
+// 				ap_rputs( r->content_type, r );
+// 		return DECLINED;
+// 	}
 
  	mod_cpp::request req(r);
 
@@ -85,6 +85,7 @@ mod_cpp_call_handler( request_rec *r ) {
 	} else {
 		ap_set_content_type( r , "text/html" );
 		req << "404 - NOT FOUND MATEY!";
+		req << "Content Type: " << r->content_type;
 		req.dump_node( mod_cpp::site_root() );
 		return OK; //HTTP_NOT_FOUND;
 	}

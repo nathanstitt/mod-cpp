@@ -124,7 +124,6 @@ mod_cpp::site_root(){
 mod_cpp::values_proxy
 mod_cpp::get_snippet( std::string name ){
 	values_proxy snip = snippet_root;
-	std::cout << "get_snippet looking for " << name << std::endl;
 	if ( name.empty() ){
 		page_snippet::iterator it = snip->find( "index.html" );
 		if (  snip->end() != it ){
@@ -145,13 +144,10 @@ mod_cpp::get_snippet( std::string name ){
 	bool success = true;
        	boost::tokenizer< boost::escaped_list_separator<char> >::iterator file = tok.begin();
 	for( ; tok.end() != file; ++file ){
-		std::cout << " trying " << *file;
 		page_snippet::iterator it = snip->find( *file );
 		if (  snip->end() != it ){
-			std::cout << "found" << std::endl;
 			snip = (*it).second;
 		} else {
-			std::cout << " not found "   << std::endl;
 			it = snip->find( *file + "/index.html" );
 			if (  snip->end() != it ){
 				snip = (*it).second;
