@@ -1,7 +1,6 @@
 CLEANFILES = .libs/libmod_cpp.so *~
 
 libmod_cpp_la_SOURCES = condition.cpp  exceptions.cpp  mutex.cpp  once.cpp  recursive_mutex.cpp  thread.cpp  threadmon.cpp  tss.cpp  xtime.cpp \
-posix_time_types.cpp greg_month.cpp  gregorian_types.cpp  greg_weekday.cpp \
 apache_interface.c \
 decode_query_args.cc \
 value_map.cc \

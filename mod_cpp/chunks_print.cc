@@ -21,18 +21,17 @@ print::print( unsigned int line_number, const iterator& end, const std::string& 
 
 
 print::iterator
-print::output( request& stream, value_map &vars ){
+print::output( request& stream  ){
+
+	request_values vars = stream.values();
 
 	value_map::const_iterator it = vars.find( name_ );
 
 	if ( it != vars.end() ){
 		stream <<  (*it).first;
-	} else {
-		// value_list *vals = stream.get_value( name_ );
-// 		if ( vals && vals->size() ){
-// 			stream << *(vals->begin() );
-// 		}
 	}
+
+	stream << "OUTPUT PRINT " << name_ << " ";
 	return self_++;
 }
 

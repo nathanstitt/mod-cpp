@@ -29,7 +29,7 @@ eq_ifstmt::output( request& stream , value_map &vars ){
 			return self_++;
 		}
 	} else {
-		value_map vals = stream.get_value( name_ );
+		value_map vals = stream.values();
 // 		if ( (*values).second && (*it).second->find( value_ ) != (*it).second->end() ) {
 
 // 		}

@@ -87,7 +87,7 @@ void
 html_snippet::output_yourself( request& req ) {
 	req << "ouputing html_snippet - one vals " << this << std::endl;
 	for ( chunks::base::storage_type::iterator it=chunks_.begin(); it != chunks_.end(); ++it ){
-		(*it)->output( req, *this );
+		(*it)->output( req );
 	}
 
 }

@@ -20,7 +20,7 @@ namespace mod_cpp {
 
 		public:
 			setvalues( unsigned int line_number, const iterator& end, const value_map& vals );
-			virtual iterator output( request& stream , value_map &vals );
+			virtual iterator output( request& stream );
 			virtual ~setvalues();
 		private:
 			value_map values_;

@@ -40,7 +40,19 @@ request::request( request_rec *r ) :
 	//	ap_set_content_type( r_ , "text/html" );
 
 	this->rdbuf( &output_buffer_ );
+
+	values_.insert("title","Fuck Off");
+
+
+	*this << " --- REQUEST Vals ---\n";
+	for ( value_map::iterator it = values_.begin(); it != values_.end(); ++it ){
+		*this << "     " << (*it).first << std::endl;		
+	}
+
+
+
 	char *leftovers = 0;
+
 	std::string key,memory;
 	int len_read=0;
 	ap_setup_client_block(r_, REQUEST_CHUNKED_ERROR);
@@ -82,10 +94,13 @@ request::domain(){
 }
 
 
-request_values
-request::get_value( const std::string& key ){
-	// FIXME -  do something here 
-	return request_values( true ) ;//values_;
+request_values&
+request::values(){
+	*this << " --- REQUEST Vals ---\n";
+	for ( value_map::iterator it = values_.begin(); it != values_.end(); ++it ){
+		*this << "     " << (*it).first << std::endl;		
+	}
+	return values_;
 }
 
 unsigned int

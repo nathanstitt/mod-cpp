@@ -11,6 +11,7 @@
 #include "mod_cpp/chunks_print.h"
 
 #include <boost/tokenizer.hpp>
+#include <iostream>
 
 std::string
 strip_beg_end_spaces( const std::string& str );
@@ -128,6 +129,8 @@ mod_cpp::value_map
 split_values( const std::string& str ) {
 	mod_cpp::value_map vals;
 
+	std::cerr << std::endl << "Split Values: " << str << std::endl;
+
 	boost::escaped_list_separator<char> pair_sep( '\\',  ',', '\"');
 	boost::tokenizer< boost::escaped_list_separator<char> > pairs_tok( str ,pair_sep );
 
@@ -135,7 +138,9 @@ split_values( const std::string& str ) {
 
 	for( boost::tokenizer< boost::escaped_list_separator<char> >::iterator pair = pairs_tok.begin();  pairs_tok.end() != pair; ++pair ){
 		
+		std::cerr << "First pair " << *pair << std::endl;
 		boost::tokenizer< boost::escaped_list_separator<char> > key_val_tok( *pair ,key_val_sep );
+
 		boost::tokenizer< boost::escaped_list_separator<char> >::iterator key_val = key_val_tok.begin();
 
 		std::string key;
@@ -143,11 +148,18 @@ split_values( const std::string& str ) {
 			key = *key_val;
 		}
 		++key_val;
+		std::cerr << "     " << key << std::endl;
 
 		if ( key_val_tok.end() != ++key_val ) {
+			std::cerr << "     " << *key_val << std::endl;
 			vals.insert( key, *key_val );
 		}
 
+	}
+
+
+	for ( mod_cpp::value_map::iterator it = vals.begin(); it != vals.end(); ++it ){
+		std::cerr << "     " << (*it).first << std::endl;		
 	}
 
 	return vals;

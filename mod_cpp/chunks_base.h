@@ -33,7 +33,7 @@ namespace mod_cpp {
 
 			virtual bool is_valid();
 
-			virtual iterator output( request& stream , value_map &vars ) = 0;
+			virtual iterator output( request& stream ) = 0;
 
 			iterator self();
 

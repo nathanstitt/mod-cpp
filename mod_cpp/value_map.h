@@ -48,19 +48,15 @@ namespace mod_cpp {
 		void merge( const value_map &vm );
 
 		iterator insert( const std::string &value );
-
+		iterator insert( const const_iterator &val );
 		iterator insert( const std::string &key, const value_type &proxy );
-
 		iterator insert( const std::string &key, const std::string &value );
 
 		value_map();
-
-		value_map( const self& );
-
+		value_map( const self& vm );
 		virtual ~value_map();
 	protected:
 		virtual self* new_value_type();
-		values_proxy parent_;
 	private:
 		storage_type values_;
 		mutable boost::mutex mutex_;

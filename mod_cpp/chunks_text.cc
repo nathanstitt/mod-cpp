@@ -21,7 +21,7 @@ text::text( unsigned int line_number, const iterator& end, const std::string& te
 
 
 text::iterator
-text::output( request& stream, value_map &vars ){
+text::output( request& stream ){
 	stream << text_;
 	return self_++;
 }
