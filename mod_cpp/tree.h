@@ -33,7 +33,7 @@ namespace utils {
 		//! return parent of current node, or 
 		//! NULL if this node is root
 
-		self* parent_node(){
+		self* parent(){
 			return  parent_;
 		}
 
@@ -41,7 +41,25 @@ namespace utils {
 			parent_(0)
 		{ }
 
+		bool reparent( self *new_parent ){
+			boost::recursive_mutex::scoped_lock scoped_lock(mutex_);	
+			if ( parent_ && ! new_parent->is_parent( this ) &&  parent_->remove( this ) && new_parent->add( this ) ){
+				return true;
+			} else {
+				return false;
+			}
+		}
 
+
+		bool is_parent(  self *parent ){
+			self *it = this;
+			for ( ; it != 0 || it == parent; it=it->parent_ ){ }
+			if ( 0 == it ){
+				return false;
+			} else {
+				return true;
+			}
+		}
 
 		self* add_child( key_type key ){
 			boost::recursive_mutex::scoped_lock scoped_lock(mutex_);
@@ -49,7 +67,7 @@ namespace utils {
 			if ( it != children_.end() ){
 				return (*it).second;
 			} else {
-				self *val = new self( this );
+				self *val = new self( this, key );
 				children_.insert( std::pair<key_type, self* >( key,val ) );
 				return val;
 			}
@@ -73,7 +91,10 @@ namespace utils {
 		const_iterator end() const{
 			return children_.end();
 		};
-
+		
+		key_type value() const {
+			return value_;
+		}
 
 		//! return number of children this node has
 		int num_children(){
@@ -92,12 +113,40 @@ namespace utils {
 		}
 
 	private:
-		tree( self *parent ) :
-			parent_(parent)
+		tree( self *parent, key_type key ) :
+			parent_(parent),
+			value_ ( key )
 		{ }
 		self *parent_;
+		key_type value_;
 		storage_type children_;
 		mutable boost::recursive_mutex mutex_;
+
+		bool add( self *tree ){
+			if ( tree ) {
+				boost::recursive_mutex::scoped_lock scoped_lock(mutex_);
+				typename storage_type::iterator it = children_.find( tree->value() );
+				if ( it == children_.end() ){
+					children_.insert( std::pair<key_type, self* >( tree->value() ,tree ) );
+					return true;
+				} else {
+					return false;
+				}
+			} else {
+				return false;
+			}
+		}
+
+		bool remove( self *tree ){
+			if ( tree ) {
+				boost::recursive_mutex::scoped_lock scoped_lock(mutex_);
+				children_.erase( tree->value() );
+				return true; 
+			} else {
+				return false;
+			}
+		}
+		
 	};
 }
 

@@ -54,6 +54,8 @@ namespace mod_cpp {
 			  do anything else with the system. */
 			bool disabled() const;
 
+			//			std::list<group::proxy> groups();
+
 			// 		//! list of permissions account holds
 			// 		std::list< permissions::value_type > permissions_granted();
 

@@ -60,11 +60,6 @@ user::user( user::id_t id ) :
 	id_(0)
 {
 	this->initialize( id );
-	std::cout << "user " << id << " initialized ";
-	if ( id_ ){
-		std::cout << " ok";
-	} 
-	std::cout << std::endl;
 }
 
 

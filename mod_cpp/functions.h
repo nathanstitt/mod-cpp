@@ -16,6 +16,7 @@ extern "C" {
 	bool set_tmpl_dir( const char* location );
 	bool set_tmpl_cache_minutes( const char* minutes );
 	void child_init();
+	void cleanup_mess();
 	void set_sql_username( const char* username );
 	void set_sql_database( const char* database );
 

@@ -16,14 +16,26 @@ int set_tmpl_cache_minutes( const char * );
 void child_init();
 void set_sql_username( const char* );
 void set_sql_database( const char* );
-
+void cleanup_mess();
 /*
  * This routine is called before the server processes the configuration
  * files.  There is no return value.
  */
-static void x_child_init(apr_pool_t *pconf, apr_pool_t *plog, apr_pool_t *ptemp) {
-	child_init();
+
+
+static apr_status_t x_child_exit(void *data) {
+	printf("Exiting\n");
+	cleanup_mess();
+	printf("Finis\n");
+
+	return APR_SUCCESS;
 }
+
+static void x_child_init(apr_pool_t *p, server_rec *s) {
+	child_init();
+	apr_pool_cleanup_register(p, s, x_child_exit, x_child_exit);
+}
+
 
 
 static

@@ -23,7 +23,8 @@ setvalues::setvalues( unsigned int line_number, const iterator& end, const value
 setvalues::iterator
 setvalues::output( request& stream ){
 	value_map::value_type vars = stream.values();
-	vars->merge( values_ );
+	values_proxy page = (*(vars->insert("page"))).second;
+	page->merge( values_ );
 	iterator temp = this->self();
 	return  ++temp;
 }

@@ -21,6 +21,7 @@
 #include "mod_cpp/decode_query_args.h"
 #include "mod_cpp/user.h"
 #include "mod_cpp/group.h"
+#include "tmplsql/lexical_cast.h"
 
 #define ENV_READ_LEN 1024
 
@@ -44,7 +45,7 @@ request::request( request_rec *r ) :
 	*this << "begin new request" << std::endl;
 
 
-
+	values_proxy env = (*(values_->insert("env"))).second;
 
 	char *leftovers = 0;
 
@@ -57,14 +58,14 @@ request::request( request_rec *r ) :
  		while( (len_read =  ap_get_client_block(r_, buf, sizeof(buf)-1) ) > 0) {
  			buf[len_read]='\0';
 
- 			decode_query_args( buf,memory,key,values_,&leftovers );
+ 			decode_query_args( buf,memory,key,env,&leftovers );
  		}
  	} else {
  		if (r_->args)
- 			decode_query_args( r_->args, memory,key,values_,&leftovers );
+ 			decode_query_args( r_->args, memory,key,env,&leftovers );
  	}
 
- 	finish_query_args_decode( memory,key,values_,&leftovers );
+ 	finish_query_args_decode( memory,key,env,&leftovers );
 
 
 
@@ -75,37 +76,31 @@ request::request( request_rec *r ) :
  		*this << "Didn't find user id 1\n";
  	}
 
+	value_map::value_type g1( value_map::get_value( values_,"env.group1") );
+	value_map::value_type g2( value_map::get_value( values_,"env.group2") );
 
-  	users::group::proxy gp( users::group::find( 3 ) );
-  	if ( gp ){
-  		*this << "Found group 1\n";
+	if ( g1 && g2 ){
+		users::group::proxy gp1( users::group::find(  tmplsql::lexical_cast<users::group::id_t>( g1->get_single_value() ) ) );
+		users::group::proxy gp2( users::group::find(  tmplsql::lexical_cast<users::group::id_t>( g2->get_single_value() ) ) );
 
-// 		users::group::proxy unp = users::group::create("nappy",up,gp );
-// 		if ( unp ){
-// 			*this << "Successfully created group\n";
-// 		} else {
-// 			*this << "Failed to create group\n";
-// 		}
-  	} else {
-  		*this << "Didn't find group id 1\n";
-  	}
-	value_map::iterator it = values_->find("user");
-	if ( it != values_->end() ){
-
- 		users::group::proxy unp = users::group::create( (*it).second->get_single_value()  ,up,gp );
- 		if ( unp ){
- 			*this << "Successfully created group " << (*it).second->get_single_value() << "\n";
- 		} else {
- 			*this << "Failed to create group " << (*it).second->get_single_value() << "\n";
- 		}
+		if ( gp1 && gp2 ){
+			if ( ! gp1->set_parent( gp2 ) ){
+				*this << "failed to set group1 " << g1->get_single_value() << " parent to group2 " <<  g2->get_single_value() << "\n";
+			} else {
+				*this << "Set group1 " << g1->get_single_value() << " parent to group2 " <<  g2->get_single_value() << "\n";
+			}
+		} else {
+			*this << "Didn't find group1 and group2\n";
+		}
+	} else {
+		*this << "Didn't get values for group1 and group2\n";
 	}
+
+
+
 	users::group::dump_tree ( *this );
 
-	*this << " BEGIN ENV DUMP \n";
 
-	this->dump_node( values_ );
-
-	*this << " FINISH ENV DUMP \n";
 }
 
 
@@ -149,7 +144,11 @@ request::flush_buffer(){
 
 
 request::~request(){
-	//this->dump_node( values_ , 1);
+// 	*this << "\n--------------- BEGIN ENV DUMP ---------------\n";
+
+// 	this->dump_node( values_ );
+
+// 	*this << "\n--------------- FINISH ENV DUMP ---------------\n";
 	output_buffer_.flush();
 }
 
@@ -184,10 +183,10 @@ request::dump(){
 
 void
 request::dump_node( value_map::value_type node, int depth ){
-	int spaces = depth*15;
+	int spaces = depth*25;
 	
 	for ( value_map::iterator it = node->begin(); it != node->end(); it++ ){
-		this->width(spaces - (*it).first.length() );
+		this->width(spaces );
 		*this << (*it).first << std::endl;
 		if ( (*it).second ) {
 			dump_node( (*it).second, 1+depth );

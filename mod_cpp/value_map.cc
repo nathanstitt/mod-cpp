@@ -25,8 +25,10 @@ value_map::get_value( value_type value, const std::string &name, const std::stri
 	}
 	bool success = true;
 
-	boost::tokenizer<> tok(search_str);
-	for( boost::tokenizer<>::iterator cur_name=tok.begin(); cur_name!=tok.end();++cur_name){
+	boost::escaped_list_separator<char> sep( '\\',  '.', '\"');
+	boost::tokenizer< boost::escaped_list_separator<char> > tokens( search_str ,sep );
+
+	for( boost::tokenizer< boost::escaped_list_separator<char> >::iterator cur_name = tokens.begin();  tokens.end() != cur_name; ++cur_name ){
 		value_map::iterator it = value->find( *cur_name );
 		if (  value->end() != it ){
 			value = (*it).second;
@@ -53,8 +55,10 @@ value_map::insert_value( value_type value, const std::string &name, const std::s
 		search_str = name;
 	}
 
-	boost::tokenizer<> tok(search_str);
-	for( boost::tokenizer<>::iterator cur_name=tok.begin(); cur_name!=tok.end();++cur_name){
+	boost::escaped_list_separator<char> sep( '\\',  '.', '\"');
+	boost::tokenizer< boost::escaped_list_separator<char> > tokens( search_str ,sep );
+
+	for( boost::tokenizer< boost::escaped_list_separator<char> >::iterator cur_name = tokens.begin();  tokens.end() != cur_name; ++cur_name ){
 		value_map::iterator it = value->insert( *cur_name );
 		value = (*it).second;
 	}

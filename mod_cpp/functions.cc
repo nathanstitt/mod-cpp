@@ -21,6 +21,7 @@ static std::string sql_username_;
 static std::string sql_database_;
 
 extern void read_group_tree();
+extern void cleanup_groups();
 
 std::string&
 mod_cpp::tmpl_dir(){
@@ -82,6 +83,14 @@ child_init(){
 
 	}
 };
+
+
+void
+cleanup_mess(){
+	std::cerr << "Cleaning Up\n";
+	cleanup_groups();
+	std::cerr << "Finis!\n";
+}
 
 time_t
 mod_cpp::tmpl_cache_seconds(){

@@ -17,8 +17,6 @@
 namespace mod_cpp {
 	namespace users {
 
-		
-
 		class group {
 		public:
 			typedef unsigned int id_t;
@@ -27,13 +25,22 @@ namespace mod_cpp {
 		public:
 			typedef boost::shared_ptr<group> proxy;
 
-			id_t id();
-			bool valid();
-			std::string name();
-			user::proxy admin();
+			id_t id() const;
+			bool valid() const;
+
+			std::string name() const;
+			bool rename( const std::string& name );
+
+			user::proxy admin() const;
+			bool set_admin( const user::proxy &admin );
+
+			proxy parent();
+			bool set_parent( proxy parent );
+			
+
 			static proxy find( id_t id );
 			static proxy create( std::string name,user::proxy admin, group::proxy parent );
-			static void dump_tree( mod_cpp::request &r , utils::tree<group::id_t>* tr = 0 , int depth = 0 ); 
+			static void dump_tree( mod_cpp::request &r , utils::tree<group::id_t>* tr = 0 , int depth = 0 );
 			~group();
 		private:
 			void initialize( user::id_t id );
@@ -41,6 +48,8 @@ namespace mod_cpp {
 			std::string name_;
 			user::id_t admin_id_;
 			utils::tree<id_t>* location_;
+			bool modified_;
+			boost::recursive_mutex mutex_;
 		};
 	
 	} // namespace users
