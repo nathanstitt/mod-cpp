@@ -24,7 +24,7 @@ namespace mod_cpp {
 	public:
 		friend int ::mod_cpp_call_handler( request_rec *r );
 
-		request_values& values();
+		value_map::value_type values();
 
 		//! dump request detail in ( hopefully ) nicely formatted html
 		void dump();
@@ -37,15 +37,14 @@ namespace mod_cpp {
 		void set_buffered( bool val );
 
 		bool is_buffered();
-
-
+		void dump_node( value_map::value_type node, int depth = 0 );
 		std::string domain();
 	private:
 		request(  request_rec *r );
-		
+
 		~request();
 
-		request_values values_;
+		value_map::value_type values_;
 
 		output_buffer output_buffer_;
 

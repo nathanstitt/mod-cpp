@@ -12,51 +12,56 @@
 using namespace mod_cpp;
 
 value_map::value_type
-value_map::get_value( const value_type &value, const std::string &name, const std::string& prepend ){
-	std::string search_str = prepend + "." + name;
-
-	value_type ret_val = const_cast<value_type&>( value );
+value_map::get_value( value_type value, const std::string &name, const std::string& prepend ){
+	std::string search_str;
+	if ( ! prepend.empty() ) {
+		search_str = prepend + "." + name;
+	} else {
+		search_str = name;
+	}
 
 	bool success  = true;
 	boost::escaped_list_separator<char> sep( '\\',  '.', '\"');
 	boost::tokenizer< boost::escaped_list_separator<char> > tokens( name ,sep );
 
 	for( boost::tokenizer< boost::escaped_list_separator<char> >::iterator cur_name = tokens.begin();  tokens.end() != cur_name; ++cur_name ){
-		value_map::iterator it = ret_val->find( *cur_name );
+		value_map::iterator it = value->find( *cur_name );
+		if (  value->end() != it ){
+			value = (*it).second;
 
-		if (  ret_val->end() != it ){
-			ret_val = (*it).second;
 		} else {
 			success = false;
 			break;
 		}
 	}
 	if ( success ) {
-		return ret_val;
+		return value;
 	} else {
 		return value_type();
 	}
 }
 
 value_map::value_type
-value_map::insert_value( const value_type &value, const std::string &name, const std::string& prepend ){
-	std::string search_str = prepend + "." + name;
+value_map::insert_value( value_type value, const std::string &name, const std::string& prepend ){
 
-	value_type ret_val = const_cast<value_type&>( value );
+	std::string search_str;
+	if ( ! prepend.empty() ) {
+		search_str = prepend + "." + name;
+	} else {
+		search_str = name;
+	}
 
 	boost::escaped_list_separator<char> sep( '\\',  '.', '\"');
 	boost::tokenizer< boost::escaped_list_separator<char> > tokens( name ,sep );
 
 	for( boost::tokenizer< boost::escaped_list_separator<char> >::iterator cur_name = tokens.begin();  tokens.end() != cur_name; ++cur_name ){
-
-		value_map::iterator it = ret_val->find( *cur_name );
-
-		if ( ret_val->end() == it ) {
-			value_map::iterator it = ret_val->insert( *cur_name );
-			ret_val = (*it).second;
+		value_map::iterator it = value->find( *cur_name );
+		if ( value->end() == it ) {
+			value_map::iterator it = value->insert( *cur_name );
+			value = (*it).second;
 		}
 	}
-	return ret_val;
+	return value;
 }
 
 
@@ -89,9 +94,9 @@ value_map::empty() const {
 std::string
 value_map::get_single_value(){
 	boost::recursive_mutex::scoped_lock scoped_lock(mutex_);
-	iterator it = values_.begin();
+	const_iterator it = values_.begin();
 	std::string ret_val;
-	if ( values_.end() != it ){
+	if ( it != values_.end() ){
 		ret_val = (*it).first;
 	}
 	return ret_val;
@@ -126,20 +131,10 @@ value_map::end() const {
 }
 
 void
-value_map::merge( const value_type &vm, int depth ){
-	if ( depth > 100 ) {
-		return;
-	}
-
+value_map::merge( const value_type &vm ){
 	boost::recursive_mutex::scoped_lock scoped_lock(mutex_);
-
 	for ( const_iterator it = vm->begin(); it != vm->end() ; ++it ){
-		iterator found = this->find( (*it).first );
-		if ( this->end() == found ){
-			this->insert( it );
-		} else {
-			(*found).second->merge( (*it).second , ++depth );
-		}
+		this->insert( it );
 	}
 }
 

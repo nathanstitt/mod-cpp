@@ -21,19 +21,17 @@ eq_ifstmt::eq_ifstmt( unsigned int line_number, const iterator& end, const std::
 
 eq_ifstmt::iterator
 eq_ifstmt::output( request& stream ) {
-	request_values &vars = stream.values();
-
-	iterator ret_val = this->self();
+	iterator ret_val = this->end();
 	if ( this->is_valid() ) {
-		value_map::const_iterator it = vars.find( name_ );
-
-		if ( it != vars.end() ){
-
-			if ( ( ! (*it).second ) || ( (*it).second->find( value_ ) == (*it).second->end() ) ) {
+		value_map::value_type vars = value_map::get_value( stream.values(), name_ );
+		if ( vars ) {
+			value_map::const_iterator it = vars->find( value_ );
+			if ( it != vars->end() ){
+				ret_val = this->self();
+			} else {
 				ret_val = match_->self();
 			}
 		} else {
-
 			ret_val = match_->self();
 		}
 	}

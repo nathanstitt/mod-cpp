@@ -22,22 +22,9 @@ print::print( unsigned int line_number, const iterator& end, const std::string& 
 
 print::iterator
 print::output( request& stream  ){
-
-	request_values &vars = stream.values();
-
-	value_map::const_iterator it = vars.find( name_ );
-
-	if ( it != vars.end() ) {
-		if ( (*it).second ){
-			value_map::iterator value = (*it).second->begin();
-			if ( (*it).second->end() != value ){
-				stream << (*value).first;
-			} else {
-				stream << "<b> [ key had no value associated with it ] </b>";
-			}
-		} else {
-			stream << "<b> [ key had no value associated with it ] </b>";
-		}
+	value_map::value_type vars = value_map::get_value( stream.values(), name_ );
+	if ( vars ) {
+		stream << vars->get_single_value();
 	} else {
 		stream << "<b> [ key not found ] </b>";
 	}
@@ -52,4 +39,5 @@ print::identifier() const {
 	ret_val += name_;
 	return ret_val;	
 }
+
 

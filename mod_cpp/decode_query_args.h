@@ -16,8 +16,8 @@
 
 namespace mod_cpp {
 
-	extern void 	decode_query_args       ( char *ch,  std::string &memory, std::string& current_key, value_map &destination, char **leftovers);
-	extern void 	finish_query_args_decode           ( std::string &memory, std::string& current_key, value_map &destination, char **leftovers);
+	extern void 	decode_query_args       ( char *ch,  std::string &memory, std::string& current_key, value_map::value_type &destination, char **leftovers);
+	extern void 	finish_query_args_decode           ( std::string &memory, std::string& current_key, value_map::value_type &destination, char **leftovers);
 
 
 }

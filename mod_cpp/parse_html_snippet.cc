@@ -152,8 +152,7 @@ get_command( const std::string &command, unsigned int line_number, const mod_cpp
 	} else if ( "loop" == command_type ) {
 		ret_val = get_loop_stmt( remainder, line_number, it_end );
 	} else if ( "endloop" == command_type ) {
-		std::cout << "Found endloop" << std::endl;
-		ret_val = new mod_cpp::chunks::endif( line_number, it_end );
+		ret_val = new mod_cpp::chunks::endloop( line_number, it_end );
 	} else {
 		ret_val = new mod_cpp::chunks::text( line_number, it_end, "<b>[ unknown command ]</b>" );
 	}
@@ -223,12 +222,10 @@ get_if_stmt(  const std::string &str, unsigned int line_number, const mod_cpp::c
 		return 0;
 	}
 	std::string name = *word;
-	std::cerr << "Working on if stmt " << name << std::endl;
 	if ( tok.end() != ++word ) {
 		std::string command = *word;
 		if ( tok.end() != ++word ) {
 			std::string value = *word;
-			std::cerr << "Adding if stmt type " << command << " | " << value << std::endl;
 			if ( "eq" == command ){
 				ret_val = new mod_cpp::chunks::eq_ifstmt( line_number,end,name,value );
 			}  else if ( "ne" == command ){

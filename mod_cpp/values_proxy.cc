@@ -45,17 +45,17 @@ values_proxy::operator=( const values_proxy& vp ) {
 			if ( 0 == --*count_ ) {
 				del = true;
 				delete count_;
-				count_ = vp.count_;
 				delete ptr_;
-				ptr_ = vp.ptr_;
 			}
+			count_ = vp.count_;
+			ptr_ = vp.ptr_;
 			++*count_;
 		}
 	}
 	if ( del ) {
 		delete mutex_;
-		mutex_ = vp.mutex_;
 	}
+	mutex_ = vp.mutex_;
         return *this;
 }
 

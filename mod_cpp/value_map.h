@@ -46,7 +46,7 @@ namespace mod_cpp {
 		iterator end();
 		const_iterator end() const;
 		
-		void merge( const value_type &vm, int depth = 0 );
+		void merge( const value_type &vm );
 
 		void erase( const key_type &key );
 		void erase( const iterator &it );
@@ -56,9 +56,9 @@ namespace mod_cpp {
 		iterator insert( const std::string &key, const value_type &proxy );
 		iterator insert( const std::string &key, const std::string &value );
 
-		static value_type get_value( const value_type &value, const std::string &name, const std::string &prepend = "");
+		static value_type get_value( value_type value, const std::string &name, const std::string &prepend = "");
 
-		static value_type insert_value( const value_type &value, const std::string &name, const std::string &prepend = "" );
+		static value_type insert_value( value_type value, const std::string &name, const std::string &prepend = "" );
 
 		value_map();
 		value_map( const self& vm );

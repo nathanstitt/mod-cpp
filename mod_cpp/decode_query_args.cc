@@ -12,7 +12,7 @@
 using namespace mod_cpp;
 
 void
-mod_cpp::decode_query_args( char *ch, std::string &memory, std::string& current_key, value_map &destination, char **leftovers ) {
+mod_cpp::decode_query_args( char *ch, std::string &memory, std::string& current_key, value_map::value_type &destination, char **leftovers ) {
 
 	if ( *leftovers && strlen(ch) > 2 ) {
 		char hexstr[2];
@@ -50,7 +50,7 @@ mod_cpp::decode_query_args( char *ch, std::string &memory, std::string& current_
 			/* have we reached the end of the value, and are switching to a new name? */
 		case '&':
 			if ( ! memory.empty() && ! current_key.empty()  ) {
-				destination.insert( current_key,memory );
+				destination->insert( current_key,memory );
 				current_key.clear();
 				memory.clear();
 			}
@@ -85,7 +85,7 @@ mod_cpp::decode_query_args( char *ch, std::string &memory, std::string& current_
 
 
 void
-mod_cpp::finish_query_args_decode(  std::string &memory, std::string& current_key, value_map &destination, char **leftovers ){
+mod_cpp::finish_query_args_decode(  std::string &memory, std::string& current_key, value_map::value_type &destination, char **leftovers ){
 
 	if ( *leftovers ) {
 		free( *leftovers );
@@ -94,7 +94,7 @@ mod_cpp::finish_query_args_decode(  std::string &memory, std::string& current_ke
 
 
 	if ( ! memory.empty() && ! current_key.empty()  ) {
-		destination.insert( current_key,memory );
+		destination->insert( current_key,memory );
 	}
 }
 

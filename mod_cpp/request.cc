@@ -30,7 +30,7 @@ request::request( request_rec *r ) :
 	// seems silly/dangerous to to do this, as output_buffer 
 	// isn't defined yet, but is needed to keep gcc 3.x happy
 	std::ostream( &output_buffer_ ),
-	values_( M_GET == r->method_number ),
+	values_( new request_values(M_GET == r->method_number ) ),
 	output_buffer_( r ),
 	r_(r)
 	//	,user_cookie_( user_cookie::instance() )
@@ -85,7 +85,7 @@ request::domain(){
 }
 
 
-request_values&
+value_map::value_type
 request::values(){
 	return values_;
 }
@@ -98,6 +98,7 @@ request::flush_buffer(){
 
 
 request::~request(){
+	this->dump_node( values_ , 1);
 	output_buffer_.flush();
 }
 
@@ -109,10 +110,10 @@ request::dump(){
 
 	*this << strong()  << PACKAGE << " " << VERSION << end_strong << "\n"
 	      << br << "\n"
-	      << "Recieved: " <<  values_.size() << "  elements\n" << br 
+	      << "Recieved: " <<  values_->size() << "  elements\n" << br 
 	      << "<ol>\n";
 
-	for ( value_map::const_iterator it = values_.begin(); it != values_.end(); ++it ) {
+	for ( value_map::const_iterator it = values_->begin(); it != values_->end(); ++it ) {
  		*this << "    <li>" << (*it).first << " - ";
 		if ( (*it).second ) {
 			*this << (*it).second->size() << " values</li>\n";
@@ -129,3 +130,17 @@ request::dump(){
 	*this << "</ol>\n";
 }
 
+
+void
+request::dump_node( value_map::value_type node, int depth ){
+	int spaces = depth*15;
+	
+	for ( value_map::iterator it = node->begin(); it != node->end(); it++ ){
+		this->width(spaces - (*it).first.length() );
+		*this << (*it).first << std::endl;
+		if ( (*it).second ) {
+			dump_node( (*it).second, 1+depth );
+		}
+
+	}
+}
