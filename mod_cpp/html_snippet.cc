@@ -23,7 +23,7 @@ html_snippet::refresh(){
 	
 
 
-	//std::ifstream file( location_ );
+	std::ifstream file( location_ );
 
 	//	if (/
 	creation_= time(0);

@@ -1,0 +1,49 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0//EN" "http://www.w3.org/TR/REC-html40/strict.dtd">
+<? setvalues title="Great Page",color=white ?>
+<html>
+	<head>
+	<title><? print title ?></title>
+</head>
+<body bgcolor="<? print color ?>">
+<? if usertype eq "admin" ?>
+      <? include admin_header.html bgcolor=white ?>
+      <form method="post" action="/cpp-handler"> 
+	<input type=text name=test1>
+	  <input type=text name=test2>
+	    <input type=submit>
+      </form>
+      <? exec snippet_test boo=asds,$fa=2 ?>
+      <ul>
+	<? loop user_list limit 10 ?>
+	    <li><? print user_list.login ?>
+	<? endloop ?>
+<? endif ?>
+</body>
+</html>
+
+
+base chunk class methods:
+  bool validate();
+  void output( request& stream , &vars )
+  iterator next_chunk();
+  
+
+
+parse until <? located, put all text before ( if any ) into text_holder_chunk,
+
+switch statement for commands, returns chunk base class, pass contents of everything after first word to chunk + iterator + begining iterator + end iterator
+
+for if statements, mark with name and test, and ignore. On validate matching endif will loop in reverse untill finding if that has not matched,
+ pass self to if, which will mark it as matched
+
+for includes create include_chunk which holds ptr to html_snippet to include -- call output_yourself on html_snippet, passing vars
+
+
+
+
+go to step one
+
+Validate.. start at rend() and work backwards, calling validate() on each chunk.
+
+
+if anything in buffer create text_holder_chunk with contents of buffer and append to chain
