@@ -10,7 +10,7 @@
 
 #include <iostream>
 #include <list>
-
+#include "time.h"
 #include "boost/shared_ptr.hpp"
 #include "mod_cpp/parameter.h"
 #include "mod_cpp/request.h"
@@ -23,13 +23,15 @@ namespace mod_cpp {
 
 		bool add_snippet( const ptr& snippet );
 
-		page_snippet();
+		time_t age(); // seconds old the object is
 
+		page_snippet();
 		virtual ~page_snippet();
 		void virtual output_yourself( request& req );
 	private:
+		time_t creation_;
 		void output_children( request& req );
-		std::list<children> children_;
+		std::list< ptr > children_;
 	};
 }
 

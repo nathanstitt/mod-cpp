@@ -26,7 +26,6 @@ namespace mod_cpp {
 
 		env_values& enviroment();
 
-
 		//! dump request detail in ( hopefully ) nicely formatted html
 		void dump();
 
@@ -39,6 +38,7 @@ namespace mod_cpp {
 
 		bool is_buffered();
 
+		std::string domain();
 	private:
 		request(  request_rec *r );
 

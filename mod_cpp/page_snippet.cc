@@ -11,11 +11,8 @@
 using namespace mod_cpp;
 
 bool
-page_snippet::add_snippet( const ptr& snippet,const std::list<parameter>& p ){
-	children ch;
-	ch.child = snippet;
-	ch.parameters = p;
-	children_.push_back( ch );
+page_snippet::add_snippet( const ptr& snippet) {
+	//	children_.push_back( ptr );
 	return true;
 }
 
@@ -28,13 +25,19 @@ page_snippet::output_yourself( request& req ) {
 void
 page_snippet::output_children( request& req ){
 	
-	for ( std::list<page_snippet::children>::const_iterator it = children_.begin();
+	for ( std::list<ptr>::const_iterator it = children_.begin();
 	      it != children_.end(); it++ ){
-		(*it).child->output_yourself( req );
+		(*it)->output_yourself( req );
 	}
 }
 
-page_snippet::page_snippet(){
+time_t
+page_snippet::age(){
+	return time(0) - creation_ ;
+}
+page_snippet::page_snippet() :
+	creation_( time(0) )
+{
 
 }
 

@@ -138,6 +138,11 @@ request::is_buffered(){
 	return output_buffer_.is_buffered();
 }
 
+std::string
+request::domain(){
+	return r_->server->server_hostname;
+}
+
 unsigned int
 request::flush_buffer(){
 	return output_buffer_.flush();

@@ -14,10 +14,18 @@
 namespace mod_cpp {
 	class html_snippet : public page_snippet {
 	public:
+		html_snippet( const std::string location );
+
+		bool good();
+
+		bool refresh();
+
 		inline snippet_args &args() {
 			return args_;
 		}
 	private:
+
+		std::string location_;
 		snippet_args args_;
 	};
 }

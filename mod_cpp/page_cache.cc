@@ -11,10 +11,20 @@
 #include "mod_cpp/hash_map.h"
 #include "mod_cpp/modules.h"
 
-static gnu::hash_map< std::string, boost::shared_ptr<page_snippet>, str_hash > _;
+typedef gnu::hash_map< std::string, boost::shared_ptr<html_snippet>, str_hash > hash_type;
+
+gnu::hash_map< unsigned int, hash_type, str_hash > sites_hash;
+
+static hash_type site_cache_;
+
 
 boost::shared_ptr<page_snippet>
 get_snippet( const std::string& name ) {
+
+
+	hash_type::iterator it = site_cache_.find( name );
+
+	if ( site_cache_
 
 	// check if in site specific cache
 
@@ -26,4 +36,11 @@ get_snippet( const std::string& name ) {
 
 	// check for module 'name'
 
+}
+
+
+
+boost::shared_ptr<html_snippet>
+site_cache( const std::string& name ){
+	
 }
