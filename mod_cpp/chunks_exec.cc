@@ -13,7 +13,7 @@
 using namespace mod_cpp::chunks;
 
 
-exec::exec( unsigned int line_number, const iterator& end, const std::string& name,const value_map &vars ) :
+exec::exec( unsigned int line_number, const iterator& end, const std::string& name,const values &vars ) :
 	base( line_number,end ),
 	snippet_( get_snippet( name.c_str() ) ),
 	vars_( vars )
@@ -23,7 +23,7 @@ exec::exec( unsigned int line_number, const iterator& end, const std::string& na
 
 
 exec::iterator
-exec::output( request& stream, value_map &vars ){
+exec::output( request& stream, values &vars ){
 
 	return ++self_;
 

@@ -22,7 +22,7 @@ namespace mod_cpp {
 		public:
 			endif( unsigned int line_number, const iterator& end );
 
-			virtual iterator output( request& stream , value_map &vars );
+			virtual iterator output( request& stream , values &vars );
 
 			virtual ~endif();
 		private:

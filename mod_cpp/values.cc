@@ -22,17 +22,27 @@ values::root(){
 
 
 values::const_iterator
-values::value( const std::string& key ) const {
+values::find( const std::string& key ) const {
 	return const_iterator(  values_.find( key ) );
 }
 
 
 values::iterator
-values::value( const std::string& key ) {
+values::find( const std::string& key ) {
 	omni_mutex_lock l( mutex_ );
 	return iterator( values_.find( key ) );
 }
 
+
+values::size_type
+values::size() const {
+	return values_.size();
+}
+
+bool
+values::empty() const {
+	return values_.empty();
+}
 
 values::iterator
 values::begin(){
@@ -70,6 +80,7 @@ values::insert( const std::string &key, const values::value_type &proxy ) {
 	storage_type::iterator it = values_.find( key );
 	if ( it != values_.end() ) {
 		(*it).second = proxy;
+		return it;
 	} else {
 		it = ( values_.insert( std::pair<key_type, value_type >( key,proxy ) ) ).first;
 	}
@@ -91,11 +102,21 @@ values::insert( const std::string &key, const std::string &value ) {
 	return it;
 }
 
-values::~values(){
-
-}
 
 values* 
 values::new_value_type(){
 	return new values();
+}
+
+
+values::~values(){
+
+}
+
+values::values(){
+
+}
+
+values::values( const values& ){
+
 }

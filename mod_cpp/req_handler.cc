@@ -13,6 +13,11 @@
 
 int
 mod_cpp_call_handler( request_rec *r ) {
+
+	mod_cpp::request req(r);
+	req << "testing one two three\n";
+	req.dump();
+
 	if ( strcmp(r->handler, "mod_cpp_call_handler") ) {
 		return DECLINED;
 	}
@@ -26,8 +31,11 @@ mod_cpp_call_handler( request_rec *r ) {
 	apr_table_setn(r->headers_out, "Server", server.c_str() );
 
 
-	mod_cpp::request req(r);
+	//	mod_cpp::request req(r);
+	//	req << "testing one two three\n";
+	//	req.dump();
 
+	return OK;
 	char *pi = r->path_info;
 	pi++;
 

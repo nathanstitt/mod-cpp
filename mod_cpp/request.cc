@@ -49,11 +49,11 @@ request::request( request_rec *r ) :
 		char buf[ENV_READ_LEN];
 		while( (len_read =  ap_get_client_block(r_, buf, sizeof(buf)-1) ) > 0) {
 			buf[len_read]='\0';
-			this->decode( buf,&cur_value,cur_env );
+			this->decode( buf, cur_value, cur_env );
 		}
 	} else {
 		if (r_->args)
-			this->decode( r_->args,&it,cur_env );
+			this->decode( r_->args, cur_value, cur_env );
 	}
 }
 
@@ -71,27 +71,23 @@ request::decode( char *ch, values_proxy &cur_value, std::string& current ){
 
  		switch ( ch[i] ) {
 
-			/* test for end of string */
-		case '\0':
-			i = ch_len;
-			break;
 
   			/* have we reached the end of the curent name? */
   		case '=':
   			if ( ! current.empty() ) {
- 				value_map::iterator it = values_.find(current);
+ 				values::iterator it = values_.find(current);
 				if ( values_.end() == it ) {
 					it = values_.insert(current);
 				}
-				*cur_value = &((*it).second);
+				cur_value = (*it).second;
 				current = "";
  			}
  			break;
 
   			/* have we reached the end of the value, and are switching to a new name? */
   		case '&':
-  			if ( ( ! current.empty() ) && *cur_value ) {
-				(*cur_value)->push_back( current);
+  			if ( ! current.empty() ) {
+				cur_value->insert( current);
   				current = "";
   			}
   			break;
@@ -120,8 +116,8 @@ request::decode( char *ch, values_proxy &cur_value, std::string& current ){
   			break;
   		}
  	}
-	if ( ( ! current.empty() ) && *cur_value ) {
-		(*cur_value)->push_back( current);
+	if ( ! current.empty() ) {
+		cur_value->insert( current);
 		current = "";
 	}
 }
@@ -148,11 +144,10 @@ request::domain(){
 }
 
 
-value_list *
+values
 request::get_value( const std::string& key ){
 	// FIXME -  do something here 
-	return 0;
-
+	return values_;
 }
 
 unsigned int
@@ -176,11 +171,11 @@ request::dump(){
 	      << "Recieved: " <<  values_.size() << "  elements\n" << br 
 	      << "<ol>\n";
 
-	for ( values_values::const_iterator it = values_.begin(); it != values_.end(); it++ ) {
-		*this << "    <li>" << (*it).first << " - " << (*it).second.size() << " values\n";
+	for ( values::const_iterator it = values_.begin(); it != values_.end(); it++ ) {
+		*this << "    <li>" << (*it).first << " - " << (*it).second->size() << " values\n";
 		*this << "    <ol>\n";
-		for ( values_values::value_type::const_iterator val = (*it).second.begin(); val != (*it).second.end(); val++ ){
-			*this << "        <li>" << (*val) << "\n";
+		for ( values::const_iterator val = (*it).second->begin(); val != (*it).second->end(); val++ ){
+			*this << "        <li>" << (*val).first << "\n";
 		}
 		*this << "    </ol>\n";
 	}

@@ -21,7 +21,7 @@ endif::endif( unsigned int line_number, const iterator& end ) :
 
 
 endif::iterator
-endif::output( request& stream , value_map &vars ){
+endif::output( request& stream , values &vars ){
 	return self_++;
 }
 

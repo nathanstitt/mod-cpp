@@ -20,11 +20,11 @@ namespace mod_cpp {
 		class exec : public ::mod_cpp::chunks::base {
 
 		public:
-			exec( unsigned int line_number, const iterator& end, const std::string& name,const value_map &vars );
-			virtual iterator output( request& stream , value_map &vars );
+			exec( unsigned int line_number, const iterator& end, const std::string& name,const values &vars );
+			virtual iterator output( request& stream , values &vars );
 		private:
 			page_snippet *snippet_;
-			value_map vars_;
+			values vars_;
 			
 		};
 	}

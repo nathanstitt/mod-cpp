@@ -39,7 +39,7 @@ namespace mod_cpp {
 
 		bool is_buffered();
 
-		values_proxy get_value( const std::string& key );
+		::mod_cpp::values get_value( const std::string& key );
 
 		std::string domain();
 	private:
@@ -51,7 +51,7 @@ namespace mod_cpp {
 
 
 		output_buffer output_buffer_;
-		
+
 		request_rec *r_;
 
 		bool truncated_;

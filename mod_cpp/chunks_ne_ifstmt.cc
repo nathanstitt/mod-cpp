@@ -18,22 +18,22 @@ ne_ifstmt::ne_ifstmt( unsigned int line_number, const iterator& end, const std::
 
 }
 
-
 ne_ifstmt::iterator
-ne_ifstmt::output( request& stream , value_map &vars ){
+ne_ifstmt::output( request& stream , values &vars ){
 
-	value_map::const_iterator it = vars.find( name_ );
+// 	values::const_iterator it = vars.find( name_ );
 
-	if ( it != vars.end() ){
-		if ( ! (*it).second.has_value( value_ ) ) {
-			return self_++;
-		}
-	} else {
-		value_list *vals = stream.get_value( name_ );
-		if ( vals && vals->size() && ( ! vals->has_value( value_ ) ) ){
-			return self_++;
-		}
-	}
+// 	if ( it != vars.end() ){
+// 		if ( ! (*it).second->find( value_ ) ) {
+// 			return self_++;
+// 		}
+// 	} else {
+// 		values vals = stream.get_value( name_ );
+// 		if ( vals && vals->size() && ( ! vals->has_value( value_ ) ) ) {
+// 			return self_++;
+// 		}
+// 	}
 	return ++(match_->self());
 
 }
+

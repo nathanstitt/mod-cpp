@@ -20,7 +20,7 @@ namespace mod_cpp {
 
 		public:
 			print( unsigned int line_number, const iterator& end, const std::string& name );
-			virtual iterator output( request& stream , value_map &vars );
+			virtual iterator output( request& stream , values &vars );
 			virtual ~print();
 		private:
 			std::string name_;

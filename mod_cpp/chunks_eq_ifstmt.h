@@ -11,7 +11,6 @@
 #include "mod_cpp/chunks_ifstmt.h"
 #include "mod_cpp/chunks_endif.h"
 
-
 namespace mod_cpp {
 
 	namespace chunks {
@@ -21,7 +20,7 @@ namespace mod_cpp {
 		public:
 			eq_ifstmt( unsigned int line_number, const iterator& end, const std::string& name, const std::string& value );
 
-			virtual iterator output( request& stream , value_map &vars );
+			virtual iterator output( request& stream , values &vars );
 
 		};
 	}

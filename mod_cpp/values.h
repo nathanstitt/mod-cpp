@@ -17,7 +17,6 @@
 
 namespace mod_cpp {
 
-
 	class values {
 	public:
 		typedef std::string key_type;
@@ -25,13 +24,16 @@ namespace mod_cpp {
 		typedef gnu::hash_map< key_type, value_type, str_hash > storage_type;
  		typedef storage_type::iterator iterator;
 		typedef storage_type::const_iterator const_iterator;
+		typedef storage_type::size_type size_type;
 
 		static value_type root();
 
-		const_iterator value( const std::string& key ) const;
+		const_iterator find( const std::string& key ) const;
 
-		iterator value( const std::string& key );
+		iterator find( const std::string& key );
 
+		size_type size() const;
+		bool empty() const;
 
 		iterator begin();
 		const_iterator begin() const;
@@ -42,8 +44,8 @@ namespace mod_cpp {
 		iterator insert( const std::string &value );
 		iterator insert( const std::string &key, const value_type &proxy );
 		iterator insert( const std::string &key, const std::string &value );
-
-
+		values();
+		values( const values& );
 
 		virtual ~values();
 	protected:
@@ -52,8 +54,8 @@ namespace mod_cpp {
 		
 		storage_type values_;
 		mutable omni_mutex mutex_;
-		
 	};
+
 }
 
 #endif // _MOD_CPP_VALUES_H_
