@@ -12,10 +12,11 @@
 using namespace mod_cpp;
 
 value_map::value_type
-value_map::get_value( value_type value, const std::string &name, const std::string& prepend ){
+value_map::get_value( const value_type &value, const std::string &name, const std::string& prepend ){
 	if ( ! value ){
 		return value_type();
 	}
+	value_type val = value;
 
 	std::string search_str;
 	if ( ! prepend.empty() ) {
@@ -29,9 +30,9 @@ value_map::get_value( value_type value, const std::string &name, const std::stri
 	boost::tokenizer< boost::escaped_list_separator<char> > tokens( search_str ,sep );
 
 	for( boost::tokenizer< boost::escaped_list_separator<char> >::iterator cur_name = tokens.begin();  tokens.end() != cur_name; ++cur_name ){
-		value_map::iterator it = value->find( *cur_name );
-		if (  value->end() != it ){
-			value = (*it).second;
+		value_map::iterator it = val->find( *cur_name );
+		if (  val->end() != it ){
+			val = (*it).second;
 		} else {
 			success = false;
 			break;
@@ -39,11 +40,24 @@ value_map::get_value( value_type value, const std::string &name, const std::stri
 	}
 
 	if ( success ) {
-		return value;
+		return val;
 	} else {
 		return value_type();
 	}
 }
+
+std::string
+value_map::get_string_value( const value_type& value, const std::string &name, const std::string& prepend ){
+
+	value_map::value_type vars = value_map::get_value( value, name,prepend );
+	if ( vars ) {
+		return vars->get_single_value();
+	} else {
+		return std::string();
+	}
+	
+}
+
 
 value_map::value_type
 value_map::insert_value( value_type value, const std::string &name, const std::string& prepend ){

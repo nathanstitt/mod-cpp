@@ -23,7 +23,7 @@ drop sequence groups_id_seq;
 drop table groups;
 create table groups (
 	id serial primary key,
-	name text,
+	name text not null,
 	admin integer references users(id)
 );
 create unique index groups_index1 on groups(name);
@@ -40,8 +40,8 @@ create table user_group_map (
 );
 
 create unique index user_group_map_index1 on user_group_map(user_id,group_id);
-create unique index user_group_map_index2 on user_group_map(user_id);
-create unique index user_group_map_index3 on user_group_map(group_id);
+create index user_group_map_index2 on user_group_map(user_id);
+create index user_group_map_index3 on user_group_map(group_id);
 
 drop table group_tree;
 create table group_tree(
@@ -52,6 +52,27 @@ create table group_tree(
 		on delete cascade
 		on update cascade
 );
+
+
+drop sequence permissions_id_seq;
+drop table permissions;
+create table permissions (
+	id integer primary key,
+	parent integer references permissions(id)
+		on delete cascade
+		on update cascade
+);
+
+
+create table group_perm_map (
+	perm_id ineger references permissions(id)
+		on delete cascade
+		on update cascade,
+	group_id integer references groups(id)
+		on delete cascade
+		on update cascade
+);
+
 
 create unique index group_tree_index1 on group_tree( group_id );
 
@@ -68,3 +89,8 @@ insert into group_tree( group_id,parent ) values ( currval('groups_id_seq'),curr
 insert into users( login,password ) values ( 'airev','' );
 insert into groups(name,admin) values ( 'airev',currval('users_id_seq') );
 insert into group_tree( group_id,parent ) values ( currval('groups_id_seq'),currval('groups_id_seq') - 1 );
+
+
+
+
+

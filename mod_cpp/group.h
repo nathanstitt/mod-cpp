@@ -16,6 +16,14 @@
 
 namespace mod_cpp {
 	namespace users {
+		extern void read_group_tree();
+		extern void reap_groups();
+
+
+		class group;
+		class user;
+		typedef boost::shared_ptr<group> group_proxy;
+		typedef boost::shared_ptr<user> user_proxy;
 
 		class group {
 		public:
@@ -23,31 +31,31 @@ namespace mod_cpp {
 		private:
 			group( id_t id, utils::tree<id_t>* location );
 		public:
-			typedef boost::shared_ptr<group> proxy;
-
 			id_t id() const;
 			bool valid() const;
 
 			std::string name() const;
 			bool rename( const std::string& name );
 
-			user::proxy admin() const;
-			bool set_admin( const user::proxy &admin );
+			user_proxy admin() const;
+			bool set_admin( const user_proxy &admin );
 
-			proxy parent();
-			bool set_parent( proxy parent );
-			
+			group_proxy parent();
+			bool set_parent( group_proxy parent );
 
-			static proxy find( id_t id );
-			static proxy create( std::string name,user::proxy admin, group::proxy parent );
+			std::list< user_proxy > users();
+
+			static group_proxy find( id_t id );
+			static group_proxy create( std::string name,user_proxy admin, group_proxy parent );
 			static void dump_tree( mod_cpp::request &r , utils::tree<group::id_t>* tr = 0 , int depth = 0 );
 			~group();
 		private:
-			void initialize( user::id_t id );
+			void initialize( id_t id );
 			id_t id_;
 			std::string name_;
 			user::id_t admin_id_;
 			utils::tree<id_t>* location_;
+			void sync();
 			bool modified_;
 			boost::recursive_mutex mutex_;
 		};

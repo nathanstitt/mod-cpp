@@ -8,32 +8,37 @@
 
 
 #include "mod_cpp/group.h"
+#include "mod_cpp/user.h"
+#include "mod_cpp/user_groups.h"
+#include "mod_cpp/functions.h"
+
 #include <tmplsql/tmplsql.h>
 #include <boost/lexical_cast.hpp>
 
 using namespace mod_cpp::users;
+
 typedef utils::tree< group::id_t > tree_type;
-typedef gnu::hash_map< group::id_t,group::proxy > active_hash_t;
+typedef gnu::hash_map< group::id_t,group_proxy > active_hash_t;
 static active_hash_t active_hash;
 static boost::recursive_mutex active_mutex_;
 
-static group::proxy
+static group_proxy
 active_list_retrieve( group::id_t id ){
 	boost::recursive_mutex::scoped_lock scoped_lock( active_mutex_ );
 	active_hash_t::iterator it = active_hash.find( id );
 	if ( active_hash.end() != it ) {
 		return  (*it).second;
 	} else {
-		return group::proxy();
+		return group_proxy();
 	}
 }
 
 static void
-active_list_add( group::proxy grp ) {
+active_list_add( group_proxy grp ) {
 	boost::recursive_mutex::scoped_lock scoped_lock( active_mutex_ );
 	active_hash_t::iterator it = active_hash.find( grp->id() );
 	if ( active_hash.end() == it ) {
-		active_hash.insert( std::pair< group::id_t, group::proxy >( grp->id(),grp ) );
+		active_hash.insert( std::pair< group::id_t, group_proxy >( grp->id(),grp ) );
 	}
 }
 
@@ -44,7 +49,7 @@ static tree_loc_t group_tree_loc;
 static boost::recursive_mutex tree_lookup_mutex_;
 
 void
-read_group_tree(){
+::mod_cpp::users::read_group_tree(){
 	boost::recursive_mutex::scoped_lock scoped_lock( tree_lookup_mutex_ );
 	group_tree.clear();
 	group_tree_loc.clear();
@@ -77,24 +82,10 @@ read_group_tree(){
 	}
 }
 
-// void
-// save_tree_node( utils::tree< group::id_t > *node ){
-// 	tmplsql::handle h;
-// 	for ( utils::tree< group::id_t >::iterator it = group_tree.begin(); it != group_tree.end(); ++it ){
-// 		*h << "update group_tree set parent=
-
-// 	}
-
-// }
-
 void
-cleanup_groups(){
+::mod_cpp::users::reap_groups(){
 	boost::recursive_mutex::scoped_lock scoped_lock2( active_mutex_ );
 	active_hash.clear();
-
-
-
-
 }
 
 
@@ -114,9 +105,9 @@ group::dump_tree( mod_cpp::request &r, utils::tree<group::id_t>* tr, int depth )
 }
 
 
-group::proxy
+group_proxy
 group::find( group::id_t id ) {
-	group::proxy ret_val( active_list_retrieve( id ) );
+	group_proxy ret_val( active_list_retrieve( id ) );
 	if ( ! ret_val ){
 		boost::recursive_mutex::scoped_lock scoped_lock( tree_lookup_mutex_ );
 		tree_loc_t::iterator it = group_tree_loc.find( id );
@@ -133,10 +124,10 @@ group::find( group::id_t id ) {
 	return ret_val;
 }
 
-group::proxy
-group::create( std::string name,user::proxy admin, group::proxy parent ){
+group_proxy
+group::create( std::string name,user_proxy admin, group_proxy parent ){
        	if ( ! admin || ! parent ) {
-		return proxy();
+		return group_proxy();
 	}
 
 	tmplsql::handle h;
@@ -146,10 +137,10 @@ group::create( std::string name,user::proxy admin, group::proxy parent ){
 
 	id_t new_id = 0;
 	tree_type* location = 0;
-	if ( h->exec() ) {
-		*h << "select currval('groups_id_seq')";
+	std::string strid = h->insert( "groups_id_seq" );
+	if ( ! strid.empty() ) {
 		try { 
-			 new_id = boost::lexical_cast<id_t>( h->single_value() );
+			 new_id = boost::lexical_cast<id_t>( strid );
 		}
 		catch ( boost::bad_lexical_cast ) {
 			new_id = 0;
@@ -175,11 +166,11 @@ group::create( std::string name,user::proxy admin, group::proxy parent ){
 
 	if ( new_id && location && h->in_trans() && ! h->trans_error() &&  h->commit_trans() ){
 		group *g = new group( new_id, location );
-		proxy ret_val( g );
+		group_proxy ret_val( g );
 		active_list_add( ret_val );
 		return  ret_val;
 	} else {
-		return proxy();
+		return group_proxy();
 	}
 }
 
@@ -217,23 +208,29 @@ group::rename( const std::string& name ) {
 	boost::recursive_mutex::scoped_lock scoped_lock( mutex_ );
 	modified_ = true;
 	name_ = name;
+	if ( cache_enabled() ){
+		this->sync();
+	}
 	return true;
 }
-			
-user::proxy
+
+user_proxy
 group::admin() const{
 	return user::find( admin_id_ );
 }
 
 bool
-group::set_admin( const user::proxy &admin ){
+group::set_admin( const user_proxy &admin ){
 	boost::recursive_mutex::scoped_lock scoped_lock( mutex_ );
 	modified_ = true;
 	admin_id_ = admin->id();
+	if ( cache_enabled() ){
+		this->sync();
+	}
 	return true;
 }
 
-group::proxy
+group_proxy
 group::parent(){
 	boost::recursive_mutex::scoped_lock scoped_lock( tree_lookup_mutex_ );
 	if ( location_ ){
@@ -241,15 +238,15 @@ group::parent(){
 		if ( parent ){
 			return group::find( parent->value() );
 		} else {
-			return proxy();
+			return group_proxy();
 		}
 	} else {
-		return proxy();
+		return group_proxy();
 	}
 }
 
 bool
-group::set_parent( proxy parent ){
+group::set_parent( group_proxy parent ){
 	if ( this->valid() && location_ && parent && parent->location_ ){
 		tmplsql::handle h;
 		h->begin_trans();
@@ -266,6 +263,11 @@ group::set_parent( proxy parent ){
 }
 
 
+std::list< user_proxy >
+group::users(){
+	return users::users_in_group( this->find( id_ ) );
+}
+
 void
 group::initialize( group::id_t id ){
 	tmplsql::handle h;
@@ -277,12 +279,20 @@ group::initialize( group::id_t id ){
 		name_ = it.get<0>();
 		admin_id_ = it.get<1>();
 	}
+
 }
 
-group::~group(){
+void
+group::sync(){
+	boost::recursive_mutex::scoped_lock scoped_lock( mutex_ );
 	if ( this->valid() && modified_ ){
 		tmplsql::handle h;
 		*h << "update groups set name=" << tmplsql::rdms::quote( name_ ) << ",admin=" << admin_id_ << " where id = " << id_;
 		h->exec();
 	}
 }
+
+group::~group(){
+	this->sync();
+}
+

@@ -19,40 +19,38 @@
 
 #include "mod_cpp/user.h"
 #include <tmplsql/tmplsql.h>
-
+#include "mod_cpp/user_groups.h"
 #include <iostream>
+#include <boost/lexical_cast.hpp>
+#include "mod_cpp/functions.h"
+
 using namespace mod_cpp::users;
 
-typedef gnu::hash_map<user::id_t,user::proxy > active_hash_t;
+typedef gnu::hash_map<user::id_t,user_proxy > active_hash_t;
 static active_hash_t active_hash;
 
 static boost::recursive_mutex lookup_mutex_;
 static boost::recursive_mutex active_mutex_;
 
 void
-active_list_add( user::proxy usr ) {
+active_list_add( user_proxy usr ) {
 	boost::recursive_mutex::scoped_lock scoped_lock( active_mutex_ );
 	active_hash_t::iterator it = active_hash.find( usr->id() );
 	if ( active_hash.end() == it ) {
-		active_hash.insert( std::pair< user::id_t, user::proxy >( usr->id(),  usr  ) );
+		active_hash.insert( std::pair< user::id_t, user_proxy >( usr->id(),  usr  ) );
 	}
 }
 
-
-
-static user::proxy 
+static user_proxy 
 active_list_retrieve( user::id_t id ){
 	boost::recursive_mutex::scoped_lock scoped_lock( active_mutex_ );
 	active_hash_t::iterator it = active_hash.find( id );
 	if ( active_hash.end() != it ) {
 		return  (*it).second;
 	} else {
-		return 	user::proxy();
+		return 	user_proxy();
 	}
 }
-
-
-
 
 //////////////////// BEGIN USER CLASS METHODS /////////////////////
 
@@ -63,25 +61,66 @@ user::user( user::id_t id ) :
 }
 
 
-user::proxy
+user_proxy
 user::find( user::id_t id ) {
-	user::proxy u( active_list_retrieve( id ) );
+	user_proxy u( active_list_retrieve( id ) );
 	if ( ! u ){
  		user *usr = new user( id );
  		if ( usr->valid() ){
-			proxy ret_val( usr );
+			user_proxy ret_val( usr );
 			active_list_add( ret_val );
 			return ret_val;
 			
  		} else {
  			delete usr;
-			return user::proxy();
+			return user_proxy();
  		}
 	} else {
 		return u;
 	}
 }
 
+user_proxy
+user::create( std::string login,std::string password, group_proxy &group ){
+	if (  login.empty() || ! group  ) {
+		return user_proxy();
+	}
+	user_proxy ret_val;
+	tmplsql::handle h;
+	h->begin_trans();
+	*h << "insert into users ( login,password ) values ( " 
+	   << tmplsql::rdms::quote( login )   <<  ","
+	   << tmplsql::rdms::quote( password ) << ")";
+
+	id_t new_id = 0;
+
+	
+	std::string strid = h->insert( "users_id_seq" );
+
+	if ( ! strid.empty() ) {
+		try {
+			new_id = boost::lexical_cast<id_t>( strid );
+		}
+		catch ( boost::bad_lexical_cast ) {
+			new_id = 0;
+			h->abort_trans();
+		}
+
+		if ( new_id && h->in_trans() && ! h->trans_error() && h->commit_trans() ){
+			h.release();
+			user * u = new user( new_id );
+			if ( u->valid() ) {
+				user_proxy usr( u );
+				add_user_to_group( usr,group );
+				active_list_add( usr );
+				ret_val = usr;
+			}
+		}
+	} else {
+		h->abort_trans();
+	}
+	return ret_val;
+}
 
 user::operator bool() const{
 	return id_;
@@ -141,9 +180,26 @@ user::login() const {
 	return login_;
 }
 
-void
-user::set_password( const std::string &password ){
+bool
+user::set_login( const std::string& login ){
+	boost::recursive_mutex::scoped_lock scoped_lock( mutex_ );
+	login_ = login;
+	modified_ = true;
+	if ( cache_enabled() ){
+		this->sync();
+	}
+	return true;
+}
 
+bool
+user::set_password( const std::string &password ){
+	boost::recursive_mutex::scoped_lock scoped_lock( mutex_ );
+	password_ = password;
+	modified_ = true;
+	if ( cache_enabled() ){
+		this->sync();
+	}
+	return true;
 }
 
 bool
@@ -156,21 +212,22 @@ user::disabled() const {
 	return disabled_;
 }
 
-// std::list< permissions::value_type >
-// user::permissions_granted(){
-// 	return std::list< permissions::value_type >();
-// }
+std::list< group_proxy >
+user::groups() const {
+	return users::groups_user_belongs( this->find( id_ ) );
+}
 
 
-
-
-// bool
-// user::has_perm( permissions::value_type ){
-
-// 	return true;
-// }
-
+void
+user::sync(){
+	boost::recursive_mutex::scoped_lock scoped_lock( mutex_ );
+	if ( this->valid() && modified_ ){
+		tmplsql::handle h;
+		*h << "update users set login=" << tmplsql::rdms::quote( login_ ) << ",password=" << password_ << " where id = " << id_;
+		h->exec();
+	}
+}
 
 user::~user(){
-
+	this->sync();
 }

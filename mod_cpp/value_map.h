@@ -59,8 +59,8 @@ namespace mod_cpp {
 		iterator insert( const std::string &key, const value_type &proxy );
 		iterator insert( const std::string &key, const std::string &value );
 
-		static value_type get_value( value_type value, const std::string &name, const std::string &prepend = "");
-
+		static value_type get_value( const value_type &value, const std::string &name, const std::string &prepend = "");
+		static std::string get_string_value( const value_type& value, const std::string &name, const std::string& prepend="");
 		static value_type insert_value( value_type value, const std::string &name, const std::string &prepend = "" );
 
 		value_map();

@@ -29,7 +29,9 @@ chunks_endloop.cc \
 chunks_endif.cc \
 chunks_include.cc \
 user.cc \
-group.cc 
+group.cc \
+user_groups.cc \
+permissions.cc
 
 libmod_cpp_la_LDFLAGS = -rdynamic -ltmplsql -lomnithread  -lstdc++ -lcppunit $(TMPLSQL_LIBS)
 

@@ -19,6 +19,7 @@
 #include "mod_cpp/value_map.h"
 
 #include "mod_cpp/decode_query_args.h"
+#include "mod_cpp/user_groups.h"
 #include "mod_cpp/user.h"
 #include "mod_cpp/group.h"
 #include "tmplsql/lexical_cast.h"
@@ -68,35 +69,39 @@ request::request( request_rec *r ) :
  	finish_query_args_decode( memory,key,env,&leftovers );
 
 
+	users::group_proxy gp( users::group::find( 3 ) );
 
- 	users::user::proxy up( users::user::find( 1 ) );
+	users::user_proxy up;
+	if ( gp ) {
+
+
+
+		std::string login = value_map::get_string_value( this->values(),"env.newuser");
+		if ( ! login.empty() ){
+			up = users::user::create( login,"foo", gp  );
+			if ( up ) {
+				*this << "Created user!\n";
+			} else {
+				*this << "Failed User Creation!\n";
+			}
+		} else {
+			*this << "Didn't get new user's login\n";
+		}
+	}
+
+ 
  	if ( up ){
- 		*this << "Found user id 1\n";
+ 		*this << "Found user id " << up->id() << "\n";
+
+		std::list< users::group_proxy > gl = up->groups();
+
+		for ( std::list< users::group_proxy >::iterator it = gl.begin(); it != gl.end(); ++it ){
+			*this << "User belongs to group " << (*it)->name() << "\n";
+		}
+
  	} else {
  		*this << "Didn't find user id 1\n";
  	}
-
-	value_map::value_type g1( value_map::get_value( values_,"env.group1") );
-	value_map::value_type g2( value_map::get_value( values_,"env.group2") );
-
-	if ( g1 && g2 ){
-		users::group::proxy gp1( users::group::find(  tmplsql::lexical_cast<users::group::id_t>( g1->get_single_value() ) ) );
-		users::group::proxy gp2( users::group::find(  tmplsql::lexical_cast<users::group::id_t>( g2->get_single_value() ) ) );
-
-		if ( gp1 && gp2 ){
-			if ( ! gp1->set_parent( gp2 ) ){
-				*this << "failed to set group1 " << g1->get_single_value() << " parent to group2 " <<  g2->get_single_value() << "\n";
-			} else {
-				*this << "Set group1 " << g1->get_single_value() << " parent to group2 " <<  g2->get_single_value() << "\n";
-			}
-		} else {
-			*this << "Didn't find group1 and group2\n";
-		}
-	} else {
-		*this << "Didn't get values for group1 and group2\n";
-	}
-
-
 
 	users::group::dump_tree ( *this );
 

@@ -13,6 +13,9 @@
 #include <iostream>
 #include "tmplsql/rdms.h"
 
+#include "mod_cpp/user_groups.h"
+#include "mod_cpp/group.h"
+
 static std::string tmpl_dir_;
 static time_t tmpl_cache_time_ = 0;
 static mod_cpp::html_snippet::value_type snippets_cache_;
@@ -20,8 +23,8 @@ static bool initialized = false;
 static std::string sql_username_;
 static std::string sql_database_;
 
-extern void read_group_tree();
-extern void cleanup_groups();
+static bool cache_enabled_ = true;
+
 
 std::string&
 mod_cpp::tmpl_dir(){
@@ -65,7 +68,7 @@ set_sql_username( const char* username ){
 
 void set_sql_database( const char* database ){
 	sql_database_=database;
-}
+} 
 
 void
 child_init(){
@@ -79,16 +82,20 @@ child_init(){
 		
 		initialized = true;
 
-		read_group_tree();
-
+		mod_cpp::users::read_group_tree();
+		mod_cpp::users::initialize_user_groups();
 	}
 };
 
+void
+disable_caching( bool value ){
+	cache_enabled_ = value;
+}
 
 void
 cleanup_mess(){
 	std::cerr << "Cleaning Up\n";
-	cleanup_groups();
+	mod_cpp::users::reap_groups();
 	std::cerr << "Finis!\n";
 }
 
@@ -142,3 +149,7 @@ mod_cpp::get_sql_database(){
 }
 
 
+bool
+mod_cpp::cache_enabled(){
+	return cache_enabled_;
+}

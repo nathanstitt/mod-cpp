@@ -10,11 +10,15 @@
 
 #include <boost/thread/recursive_mutex.hpp>
 #include "mod_cpp/tree.h"
+
 #include "boost/shared_ptr.hpp"
 
 namespace mod_cpp {
 	namespace users {
-
+		class group;
+		class user;
+		typedef boost::shared_ptr<group> group_proxy;
+		typedef boost::shared_ptr<user> user_proxy;
 		class user {
 		public:
 			typedef unsigned int id_t;
@@ -22,9 +26,8 @@ namespace mod_cpp {
 			user( id_t id );
 
 		public:
-			typedef boost::shared_ptr<user> proxy;
-			friend class proxy;
-			static proxy find( id_t id );
+			static user_proxy find( id_t id );
+			static user_proxy create( std::string login,std::string password, group_proxy &group );
 
 			//! unique id for the user
 			id_t id();
@@ -43,24 +46,20 @@ namespace mod_cpp {
 
 			//! user's login
 			std::string login() const;
+			bool set_login( const std::string& login );
 
 			//! Password 
-			void set_password( const std::string &password );
-
+			bool set_password( const std::string &password );
+			
 			bool is_admin();
+
 			/*! is account active.  For various reasons, administrators may wish to 
 			  temporarily deactivate accounts rather than outright deleting them.
 			  If account is deactivated the user will be unable to login, or
 			  do anything else with the system. */
 			bool disabled() const;
 
-			//			std::list<group::proxy> groups();
-
-			// 		//! list of permissions account holds
-			// 		std::list< permissions::value_type > permissions_granted();
-
-			// 		//! check a single permission for validity on the user's account
-			// 		bool has_perm( permissions::value_type );
+			std::list< group_proxy > groups() const;
 
 			~user();
 
@@ -71,10 +70,11 @@ namespace mod_cpp {
 			std::string password_;
 			time_t last_pageview_;
 			time_t created_on_;
-
+			bool modified_;
+			void sync();
 			bool admin_;
 			bool disabled_;
-		
+			
 			mutable boost::recursive_mutex mutex_;
 		};
 	} // namespace users

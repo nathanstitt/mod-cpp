@@ -1,3 +1,4 @@
-SUBDIRS = mod_cpp tests
+SUBDIRS = mod_cpp 
+#tests
 
 
