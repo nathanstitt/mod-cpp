@@ -8,21 +8,24 @@
 
 #include "mod_cpp/html_snippet.h"
 #include "mod_cpp/functions.h"
+#include <fstream>
+
 using namespace mod_cpp;
 
 html_snippet::html_snippet( const std::string location ) : 
-	location_ ( location )
+	location_ (  tmpl_dir() + "/" + location )
 {
 	this->refresh();
 }
 
 bool
 html_snippet::refresh(){
-
-	std::string loc = tmpl_dir() + "/" + location_;
-
+	
 
 
+	//std::ifstream file( location_ );
+
+	//	if (/
 	creation_= time(0);
 	return true;
 }
