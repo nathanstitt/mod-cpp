@@ -14,10 +14,23 @@ extern const char* load_module( const char* name, const char* path_to_so );
 int set_tmpl_dir( const char* );
 int set_tmpl_cache_minutes( const char * );
 
+
+/*
+ * This routine is called before the server processes the configuration
+ * files.  There is no return value.
+ */
+static int x_child_init(apr_pool_t *pconf, apr_pool_t *plog, apr_pool_t *ptemp)
+{
+	child_init();
+	return OK;
+}
+
+
 static
 void
 mod_cpp_register_hooks( apr_pool_t * p) {
 	ap_hook_handler( mod_cpp_call_handler, NULL, NULL, APR_HOOK_MIDDLE );
+	ap_hook_child_init( x_child_init, NULL, NULL, APR_HOOK_MIDDLE );
 }
 
 
@@ -50,8 +63,6 @@ add_handler(cmd_parms *cmd, void *config,
         return load_module( name, path_to_so );
 }
 
-
-
 static const
 command_rec mod_cpp_cmds[] = {
 	AP_INIT_TAKE1("mod_cpp_template_dir", set_template_dir, NULL, RSRC_CONF,"Set location templates are stored"),
@@ -70,5 +81,3 @@ module AP_MODULE_DECLARE_DATA mod_cpp_module = {
 	mod_cpp_cmds,  	       	/* command apr_table_t */
 	mod_cpp_register_hooks  /* register hooks */  
 };
-
-

@@ -42,7 +42,7 @@ request::request( request_rec *r ) :
 	this->rdbuf( &output_buffer_ );
 	std::cerr << "begin new request" << std::endl;
 
-	users::user_proxy up = users::user::find( 1 );
+	users::user::proxy up = users::user::find( 1 );
 	if ( up ){
 		*this << "Found user id 1\n";
 	} else {

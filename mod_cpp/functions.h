@@ -15,6 +15,7 @@
 extern "C" {
 	bool set_tmpl_dir( const char* location );
 	bool set_tmpl_cache_minutes( const char* minutes );
+	void child_init();
 }
 
 

@@ -18,34 +18,30 @@
  */
 
 #include "mod_cpp/user.h"
-#include "mod_cpp/tree.h"
+
 #include <boost/weak_ptr.hpp>
+#include <tmplsql/tmplsql.h>
+
 #include <iostream>
 using namespace mod_cpp::users;
 
-
-static utils::tree<userid_t> user_tree;
-
-typedef gnu::hash_map<userid_t,utils::tree<userid_t>* > user_loc_t;
-static user_loc_t user_tree_loc;
-
-typedef gnu::hash_map<userid_t,boost::weak_ptr<user> > active_hash_t;
+typedef gnu::hash_map<user::id_t,boost::weak_ptr<user> > active_hash_t;
 static active_hash_t active_hash;
 
 static boost::recursive_mutex lookup_mutex_;
 static boost::recursive_mutex active_mutex_;
 
-static user_proxy
+static user::proxy
 active_list_add( user * usr ) {
-	user_proxy ret_val;
+	user::proxy ret_val;
 	boost::recursive_mutex::scoped_lock scoped_lock( active_mutex_ );
 	active_hash_t::iterator it = active_hash.find( usr->id() );
 	if ( active_hash.end() == it ) {
-		user_proxy up(usr);
+		user::proxy up(usr);
 		ret_val = up;
-		active_hash.insert( std::pair< userid_t, boost::weak_ptr<user> >( usr->id(), boost::weak_ptr<user>(up) ) );
+		active_hash.insert( std::pair< user::id_t, boost::weak_ptr<user> >( usr->id(), boost::weak_ptr<user>(up) ) );
 	} else {
-		user_proxy up( (*it).second );
+		user::proxy up( (*it).second );
 		ret_val = up;
 	}
 	return ret_val;
@@ -53,58 +49,58 @@ active_list_add( user * usr ) {
 
 
 static void
-active_list_rm( const user_proxy &usr ){
+active_list_rm( const user::proxy &usr ){
 	if ( usr && usr.unique() ){
 		boost::recursive_mutex::scoped_lock scoped_lock( active_mutex_ );
 		active_hash.erase( usr->id() );
 	}
 }
 
-static user_proxy 
-active_list_retrieve( userid_t id ){
+static user::proxy 
+active_list_retrieve( user::id_t id ){
 	boost::recursive_mutex::scoped_lock scoped_lock( active_mutex_ );
-	user_proxy ret_val;
+	user::proxy ret_val;
 	active_hash_t::iterator it = active_hash.find( id );
 	if ( active_hash.end() != it ) {
-		user_proxy up( (*it).second );
+		user::proxy up( (*it).second );
 		ret_val = up;
 	}
 	return ret_val;
 }
 
 
-user_proxy
-user::find( userid_t id ) {
-	boost::recursive_mutex::scoped_lock scoped_lock( lookup_mutex_ );
 
-	user_proxy ret_val( active_list_retrieve( id ) );
 
-	if ( ! ret_val ){
-		user_loc_t::iterator it = user_tree_loc.find( id );
-		if ( it != user_tree_loc.end() ) {
-			user *usr = new user( id, (*it).second );
-			if ( usr->valid() ){
-				user_proxy tmp( usr );
-				ret_val = tmp;
-			} else {
-				delete usr;
-			}
+//////////////////// BEGIN USER CLASS METHODS /////////////////////
+
+user::user( user::id_t id ) :
+	id_(0)
+{
+	this->initialize( id );
+	if ( id_ ){
+		me_ = active_list_add(this);
+		if ( me_.get() != this ) {
+
 		}
 	}
-	return ret_val;
 }
 
 
+user::proxy
+user::find( user::id_t id ) {
 
-user::user( userid_t id,utils::tree<userid_t> *location ) : 
-	id_( id ),
-	location_(location)
-{
-	me_ = active_list_add(this);
-	if ( me_.get() != this ) {
-		// FIXME - figure out what the hell to do in this situation
+	user::proxy ret_val( active_list_retrieve( id ) );
+
+	if ( ! ret_val ){
+		user *usr = new user( id );
+		if ( usr->valid() ){
+			user::proxy tmp( usr );
+			ret_val = tmp;
+		} else {
+			delete usr;
+		}
 	}
-	this->initialize();
+	return ret_val;
 }
 
 
@@ -118,21 +114,38 @@ user::valid() const {
 }
 
 
+
 void
-user::initialize(){
+user::initialize( user::id_t id ){
+	tmplsql::handle h;
+	*h << "select disabled,login,password," 
+	   << tmplsql::rdms::epoch_date("last_pageview") << "," 
+	   << tmplsql::rdms::epoch_date("created_on")
+	   << " from users where id = " << id;
 
+	tmplsql::recordset<bool,std::string,std::string,time_t,time_t> rs(h);
 
+	tmplsql::recordset<bool,std::string,std::string,time_t,time_t>::iterator it = rs.begin();
+	      
+	if ( rs.end() != it ){
+		id_ = id;
+		disabled_ = it.get<0>();
+		login_ = it.get<1>();
+		password_ = it.get<2>();
+		last_pageview_=it.get<3>();
+		created_on_ = it.get<4>();
+	}
 }
 
 
-userid_t
+user::id_t
 user::id(){
 	return id_;
 }
 
 time_t
-user::last_login() const {
-	return last_login_;
+user::last_pageview() const {
+	return last_pageview_;
 }
 
 

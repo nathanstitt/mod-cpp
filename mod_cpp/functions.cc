@@ -14,8 +14,8 @@
 
 static std::string tmpl_dir_;
 static time_t tmpl_cache_time_ = 0;
-
 static mod_cpp::html_snippet::value_type snippets_cache_;
+static bool initialized = false;
 
 std::string&
 mod_cpp::tmpl_dir(){
@@ -48,6 +48,15 @@ set_tmpl_cache_minutes( const char* minutes ) {
 	}
 	return ret_val;
 }
+
+
+void
+child_init(){
+	if ( ! initialized ){
+		std::cout << "Initialization" << std::endl;
+
+	}
+};
 
 time_t
 mod_cpp::tmpl_cache_seconds(){
@@ -86,3 +95,5 @@ mod_cpp::get_html_snippet( const std::string& location ){
 	
 
 }
+
+

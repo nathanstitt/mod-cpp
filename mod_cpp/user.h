@@ -5,11 +5,8 @@
  * See file COPYING for use and distribution permission.
  */
 
-
-
-
-#ifndef _MOD_CPP_USER_H_
-#define _MOD_CPP_USER_H_
+#ifndef _MOD_CPP_USERS_USER_H_
+#define _MOD_CPP_USERS_USER_H_
 
 #include <boost/thread/recursive_mutex.hpp>
 #include <boost/shared_ptr.hpp>
@@ -18,20 +15,19 @@
 namespace mod_cpp {
 	namespace users {
 
-		class user;
-
-		typedef boost::shared_ptr<user> user_proxy;
-		typedef unsigned int userid_t;
-
 		class user {
-			friend user_proxy find_user( userid_t id );
-			user( userid_t id, utils::tree<userid_t>* location );
+		public:
+			typedef unsigned int id_t;
+		private:
+			user( id_t id );
 
 		public:
-			static user_proxy find( userid_t id );
+			typedef boost::shared_ptr<user> proxy;
+
+			static proxy find( id_t id );
 
 			//! unique id for the user
-			userid_t id();
+			id_t id();
 
 			//! check for validity
 			bool valid() const;
@@ -40,7 +36,7 @@ namespace mod_cpp {
 			operator bool() const;
 
 			//! Date user last logged in
-			time_t last_login() const;
+			time_t last_pageview() const;
 
 			//! Date account was created.
 			time_t created_on() const;
@@ -66,12 +62,14 @@ namespace mod_cpp {
 
 			~user();
 		private:
-			void initialize();
-			userid_t id_;
-			utils::tree<userid_t> *location_;
-			time_t last_login_;
-			time_t created_on_;
+			void initialize( id_t id );
+			id_t id_;
+
 			std::string login_;
+			std::string password_;
+			time_t last_pageview_;
+			time_t created_on_;
+
 			bool admin_;
 			bool disabled_;
 			boost::shared_ptr<user> me_;
@@ -79,4 +77,4 @@ namespace mod_cpp {
 		};
 	} // namespace users
 } // namespace mod_cpp
-#endif // _USERS_USER_H_
+#endif // _MOD_CPP_USERS_USER_H_

@@ -28,9 +28,10 @@ chunks_loop.cc \
 chunks_endloop.cc \
 chunks_endif.cc \
 chunks_include.cc \
-user.cc 
+user.cc \
+group.cc 
 
-libmod_cpp_la_LDFLAGS = -rdynamic -ltmplsql -lomnithread  -lstdc++ -lcppunit
+libmod_cpp_la_LDFLAGS = -rdynamic -ltmplsql -lomnithread  -lstdc++ -lcppunit $(TMPLSQL_LIBS)
 
 INCLUDES = -I@top_srcdir@
 
