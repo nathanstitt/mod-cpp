@@ -38,6 +38,8 @@ namespace mod_cpp {
 
 		bool is_buffered();
 
+		value_list* get_value( const std::string& key );
+
 		std::string domain();
 	private:
 		request(  request_rec *r );

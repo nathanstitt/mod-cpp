@@ -143,6 +143,14 @@ request::domain(){
 	return r_->server->server_hostname;
 }
 
+
+value_list *
+request::get_value( const std::string& key ){
+	// FIXME -  do something here 
+	return 0;
+
+}
+
 unsigned int
 request::flush_buffer(){
 	return output_buffer_.flush();

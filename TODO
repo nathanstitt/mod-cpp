@@ -23,27 +23,34 @@
 
 
 base chunk class methods:
+  ctor( int line_number );
+  set_location( iterator self, iterator end );
+  bool is_match( base_chunk );
+  int line_number();
   bool validate();
   void output( request& stream , &vars )
-  iterator next_chunk();
+  iterator self();
   
 
 
 parse until <? located, put all text before ( if any ) into text_holder_chunk,
 
-switch statement for commands, returns chunk base class, pass contents of everything after first word to chunk + iterator + begining iterator + end iterator
+switch statement for commands, returns chunk base class, pass contents
+of everything after first word to chunk + iterator + begining iterator
++ end iterator
 
-for if statements, mark with name and test, and ignore. On validate matching endif will loop in reverse untill finding if that has not matched,
- pass self to if, which will mark it as matched
+for if statements, mark with name and test, and ignore. On validate
+matching endif will loop in reverse untill finding if that has not
+matched, pass self to if, which will mark it as matched
 
-for includes create include_chunk which holds ptr to html_snippet to include -- call output_yourself on html_snippet, passing vars
-
-
-
+for includes create include_chunk which holds ptr to html_snippet to
+include -- call output_yourself on html_snippet, passing vars
 
 go to step one
 
-Validate.. start at rend() and work backwards, calling validate() on each chunk.
+Validate.. start at rend() and work backwards, calling validate() on
+each chunk.
 
 
-if anything in buffer create text_holder_chunk with contents of buffer and append to chain
+if anything in buffer create text_holder_chunk with contents of buffer
+and append to chain

@@ -30,6 +30,17 @@ namespace mod_cpp {
 			return values_.end();
 		}
 
+		inline void merge( const value_map& vm ) {
+			for ( const_iterator it = vm.begin(); it != vm.end(); ++it ){
+				iterator found = values_.find( (*it).first );
+				if ( values_.end() == found ) {
+					values_.insert( std::pair<key_type, value_type>( (*it).first,(*it).second ) );
+				} else {
+					(*found).second.merge( (*it).second );
+				}
+			}
+
+		}
 
 		inline iterator begin() {
 			return values_.begin();

@@ -10,7 +10,14 @@ request.cc \
 page_snippet.cc \
 modules.cc \
 env_values.cc \
-html_snippet.cc
+html_snippet.cc \
+chunks_base.cc \
+chunks_setvalues.cc \
+chunks_print.cc \
+chunks_ifstmt.cc \
+chunks_eq_ifstmt.cc \
+chunks_ne_ifstmt.cc \
+chunks_exec.cc
 
 libmod_cpp_la_LDFLAGS = -rdynamic -ltmplsql -lomnithread -lstdc++ -lcppunit
 
