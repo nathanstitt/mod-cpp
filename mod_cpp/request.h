@@ -1,30 +1,29 @@
 /* -*- Mode: C++; tab-width: 8; indent-tabs-mode: t; c-basic-offset: 8 -*- */
 /*
  * $Id$ 
- * Copyright (C) 2001 Alliance Medical. Created by Nathan Stitt
+ * Copyright (C) 2002 Nathan Stitt
+ * See file COPYING for use and distribution permission.
  */
 
-#ifndef __REQUEST_ENV_H__
-#define __REQUEST_ENV_H__
+#ifndef _MOD_CPP_REQUEST_H_
+#define _MOD_CPP_REQUEST_H_
 
 
 
 #include "output_buffer.h"
 #include "hash_map.h"
 
-namespace request_test {
-	class fixture;
-}
+#include "apache_interface.h"
 
 namespace mod_cpp {
 	class parameter;
-	class req_handler;
-	
+
 	class request : public std::ostream {
-		friend class req_handler;
-		friend class request_test::fixture;
+		
+
 		typedef gnu::hash_map< std::string, parameter*, str_hash > hash_type;
 	public:
+		friend int ::mod_cpp_call_handler(request_rec *r);
 		typedef hash_type::const_iterator iterator;
 
 		iterator begin() const;
@@ -72,4 +71,4 @@ namespace mod_cpp {
 	};
 }
 
-#endif // __REQUEST_ENV_H__
+#endif // _MOD_CPP_REQUEST_H_

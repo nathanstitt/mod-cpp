@@ -1,11 +1,12 @@
 /* -*- Mode: C++; tab-width: 8; indent-tabs-mode: t; c-basic-offset: 8 -*- */
 /*
  * $Id$ 
- * Copyright (C) 2001 Alliance Medical. Created by Nathan Stitt  
+ * Copyright (C) 2001 Nathan Stitt
+ * See file COPYING for use and distribution permission.  
  */
 
 
-#include "output_buffer.h"
+#include "mod_cpp/output_buffer.h"
 #include "http_protocol.h"
 
 using namespace mod_cpp;

@@ -19,7 +19,7 @@ mod_cpp_register_hooks( apr_pool_t * p) {
 
 
 static
-const char *
+const char*
 set_template_dir ( cmd_parms *parms, void *mconfig, const char *arg ) {
 	if ( set_tmpl_dir( arg ) ) {
 		return NULL;
@@ -29,11 +29,21 @@ set_template_dir ( cmd_parms *parms, void *mconfig, const char *arg ) {
 }
 
 
+static
+const char*
+add_handler(cmd_parms *cmd, void *config,
+                               const char *name,
+                               const char *path_to_so)
+{
+        return load_module( name, path_to_so );
+}
+
 
 
 static const
 command_rec mod_cpp_cmds[] = {
-	AP_INIT_TAKE1("mod_cpp_Template_Dir", set_template_dir, NULL, RSRC_CONF,"Set location templates are stored"),
+	AP_INIT_TAKE1("mod_cpp_template_dir", set_template_dir, NULL, RSRC_CONF,"Set location templates are stored"),
+	AP_INIT_TAKE2("load_mod_cpp_handler", add_handler, NULL, RSRC_CONF,"Load mod_cpp handler module"),
 	{NULL}
 };
 

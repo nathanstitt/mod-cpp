@@ -1,7 +1,8 @@
 /* -*- Mode: C++; tab-width: 8; indent-tabs-mode: t; c-basic-offset: 8 -*- */
 /*
  * $Id$ 
- * Copyright (C) 2001 Alliance Medical. Created by Nathan Stitt  
+ * Copyright (C) 2001 Nathan Stitt
+ * See file COPYING for use and distribution permission.
  */
 
 #ifndef _MOD_CPP_OUTPUT_BUFFER_

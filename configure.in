@@ -12,8 +12,8 @@ LIBRARY_NAME=mod_cpp
 
 #release versioning
 MAJOR_VERSION=0
-MINOR_VERSION=7
-MICRO_VERSION=1
+MINOR_VERSION=0
+MICRO_VERSION=3
 
 #shared library versioning
 LIBRARY_VERSION=1:1:0
@@ -37,24 +37,30 @@ dnl --------------------------------
 AC_SUBST(LIBRARY_VERSION)
 
 PACKAGE=$LIBRARY_NAME
+AC_DEFINE_UNQUOTED(PACKAGE, "${PACKAGE}")
+
+
 AC_SUBST(LIBRARY_NAME)
 
 PACKAGE_NAME=$LIBRARY_NAME
 
 VERSION=$MAJOR_VERSION.$MINOR_VERSION.$MICRO_VERSION
 RELEASE=$MAJOR_VERSION.$MINOR_VERSION
+
 AC_SUBST(RELEASE)
+
 AC_SUBST(VERSION)
+
+AC_DEFINE_UNQUOTED(VERSION, "${VERSION}")
 
 AH_TEMPLATE([MAJOR_VERSION],[major version number of package.])
 AH_TEMPLATE([MINOR_VERSION],[minor version number of package.])
 AH_TEMPLATE([MICRO_VERSION],[micro version number of package.])
 
 AM_INIT_AUTOMAKE($PACKAGE, $VERSION, no-define)
-AC_DEFINE_UNQUOTED(PACKAGE,$PACKAGE)
 
 
-AC_SUBST(PACKAGE_NAME)
+
 dnl -----------------------------------------------
 dnl Checks for programs.
 dnl -----------------------------------------------
@@ -128,10 +134,9 @@ AC_OUTPUT(
 Makefile
 mod_cpp/Makefile
 tests/Makefile
-tests/t/Makefile
-tests/t/mod_cpp
+tests/mod_cpp
 tests/t/conf/extra.conf.in
-tests/t/handler.t
+
 )
 
 #le example/handler/Makefile example/input_filter/Makefile example/output_filter/Makefile example/protocol/Makefile test/Makefile test/t/conf/extra.conf

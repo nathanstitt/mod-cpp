@@ -1,18 +1,19 @@
 /* -*- Mode: C++; tab-width: 8; indent-tabs-mode: t; c-basic-offset: 8 -*- */
 /*
  * $Id$ 
- * Copyright (C) 2001 Alliance Medical.  Created by Nathan Stitt
+ * Copyright (C) 2001 Nathan Stitt
+ * See file COPYING for use and distribution permission.
  */
 
-#include "request.h"
-#include "parameter.h"
+#include "mod_cpp/request.h"
+#include "mod_cpp/parameter.h"
 
 #include "http_protocol.h"
 
 #include <sstream>
 #include <iomanip>
 
-
+#include "config.h"
 
 #define ENV_READ_LEN 1024
 
@@ -187,18 +188,27 @@ request::search(const std::string& key){
 
 void
 request::dump(){
-
-	(*this) << "I recieved: " <<  request_.size() << "  elements\n";
+	ap_set_content_type(r_, "text/html");
+	*this << DOCTYPE_HTML_4_0S << "<html><title>\n" 
+	      << PACKAGE << " " << VERSION << " information page\n"
+	      << "</title>\n"
+	      << "<body bgcolor=\"white\">\n"
+	      << "<h3>" << PACKAGE << " " << VERSION << " information page</h3>\n"
+	      << "<p>\n"
+	      << "Recieved: " <<  request_.size() << "  elements\n"
+	      << "<ol>\n";
 
 	for ( hash_type::const_iterator it = request_.begin(); 
 	      it != request_.end(); it++ ) {
-		(*this) <<  (*it).first << " has " << (*it).second->num_vals() << " values\n";
-
+		*this << "    <li>" << (*it).first << " - " << (*it).second->num_vals() << " values\n";
+		*this << "    <ol>\n";
 		for ( parameter::iterator val = (*it).second->begin(); val != (*it).second->end(); val++ ){
-			(*this) << "        " << (*val) << "\n";
+			*this << "        <li>" << (*val) << "\n";
 		}
-	
+		*this << "    </ol>\n";
 	}
+	*this << "</ol>\n"
+	      << "</body></html>\n";
 }
 
 parameter*

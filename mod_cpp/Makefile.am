@@ -6,11 +6,13 @@ req_handler.cc \
 functions.cc \
 parameter.cc \
 output_buffer.cc \
-request.cc
+request.cc \
+page_snippet.cc \
+modules.cc
 
-libmod_cpp_la_LDFLAGS = -rdynamic -ltmplsql -lomnithread -lstdc++
+libmod_cpp_la_LDFLAGS = -rdynamic -ltmplsql -lomnithread -lstdc++ -lcppunit
 
-INCLUDES = -I@top_srcdir@/include
+INCLUDES = -I@top_srcdir@
 
 lib_LTLIBRARIES = libmod_cpp.la
 

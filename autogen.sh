@@ -3,7 +3,7 @@ if [ $1 ]; then
 	cd $1
 fi
 
-#autoheader
+autoheader
 aclocal -I ./
 autoconf
 automake --add-missing

@@ -1,1 +1,8 @@
 LoadModule mod_cpp_module ../../@PACKAGE@/.libs/libmod_cpp.so
+
+
+<Location /mod_cpp>
+   SetHandler mod_cpp_call_handler
+</Location>
+
+mod_cpp_template_dir @top_srcdir@/tests/templates/
