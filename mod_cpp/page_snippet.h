@@ -23,14 +23,15 @@ namespace mod_cpp {
 
 		bool add_snippet( const ptr& snippet );
 
-		time_t age(); // seconds old the object is
-
 		page_snippet();
+
 		virtual ~page_snippet();
+
 		void virtual output_yourself( request& req );
 	private:
-		time_t creation_;
+
 		void output_children( request& req );
+
 		std::list< ptr > children_;
 	};
 }

@@ -7,9 +7,10 @@
 
 
 #include "mod_cpp/html_snippet.h"
+#include "mod_cpp/functions.h"
+using namespace mod_cpp;
 
-
-html_snippet::html_snippet( const std::string& location ) :
+html_snippet::html_snippet( const std::string location ) : 
 	location_ ( location )
 {
 	this->refresh();
@@ -17,6 +18,22 @@ html_snippet::html_snippet( const std::string& location ) :
 
 bool
 html_snippet::refresh(){
-	
 
+	std::string loc = tmpl_dir() + "/" + location_;
+
+
+
+	creation_= time(0);
+	return true;
+}
+
+time_t
+html_snippet::age(){
+	return time(0) - creation_ ;
+}
+
+
+snippet_args&
+html_snippet::args() {
+	return args_;
 }

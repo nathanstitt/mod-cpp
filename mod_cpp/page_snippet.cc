@@ -31,13 +31,8 @@ page_snippet::output_children( request& req ){
 	}
 }
 
-time_t
-page_snippet::age(){
-	return time(0) - creation_ ;
-}
-page_snippet::page_snippet() :
-	creation_( time(0) )
-{
+
+page_snippet::page_snippet() {
 
 }
 

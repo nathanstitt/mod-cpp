@@ -7,30 +7,36 @@
 
 
 #ifndef _MOD_CPP_HTML_SNIPPET_H_
-#define _MOD_CPP_PAGE_SNIPPET_H_
+#define _MOD_CPP_HTML_SNIPPET_H_
 
-#include "page_snippet.h"
+#include "mod_cpp/page_snippet.h"
+#include "mod_cpp/snippet_args.h"
+
+
 
 namespace mod_cpp {
+
+	class page_snippet;
+
 	class html_snippet : public page_snippet {
 	public:
 		html_snippet( const std::string location );
+
+		time_t age(); // seconds old the object is
 
 		bool good();
 
 		bool refresh();
 
-		inline snippet_args &args() {
-			return args_;
-		}
+		snippet_args &args();
 	private:
-
+		time_t creation_;
 		std::string location_;
 		snippet_args args_;
 	};
 }
 
-#endif _MOD_CPP_HTML_SNIPPET_H_
+#endif // _MOD_CPP_HTML_SNIPPET_H_
 
 		
 
