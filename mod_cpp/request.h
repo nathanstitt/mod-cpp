@@ -12,7 +12,7 @@
 
 #include "mod_cpp/output_buffer.h"
 #include "mod_cpp/gnu.h"
-#include "mod_cpp/env_values.h"
+#include "mod_cpp/request_values.h"
 
 #include "mod_cpp/apache_interface.h"
 #include "mod_cpp/values.h"
@@ -25,7 +25,7 @@ namespace mod_cpp {
 	public:
 		friend int ::mod_cpp_call_handler( request_rec *r );
 
-		env_values& enviroment();
+		request_values& values();
 
 		//! dump request detail in ( hopefully ) nicely formatted html
 		void dump();
@@ -47,8 +47,11 @@ namespace mod_cpp {
 
 		~request();
 
+		request_values values_;
+
+
 		output_buffer output_buffer_;
-		env_values_ *env_;
+		
 		request_rec *r_;
 
 		bool truncated_;

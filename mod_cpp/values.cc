@@ -54,10 +54,14 @@ values::end() const {
 	return const_iterator( values_.end() );
 }
 
-void
+values::iterator
 values::insert( const std::string &value ) {
 	omni_mutex_lock l( mutex_ );
-	values_.insert( std::pair< key_type, value_type >( value, value_type() ) );
+	storage_type::iterator it = values_.find( value );
+	if ( it == values_.end() ) {
+		it = ( values_.insert( std::pair< key_type, value_type >( value, value_type() ) ) ).first;
+	}
+	return it;
 }
 
 values::iterator
@@ -67,11 +71,12 @@ values::insert( const std::string &key, const values::value_type &proxy ) {
 	if ( it != values_.end() ) {
 		(*it).second = proxy;
 	} else {
-		return (values_.insert( std::pair<key_type, value_type >( key,proxy ) )).first;
+		it = ( values_.insert( std::pair<key_type, value_type >( key,proxy ) ) ).first;
 	}
+	return it;
 }
 
-void
+values::iterator
 values::insert( const std::string &key, const std::string &value ) {
 	omni_mutex_lock l( mutex_ );
 	storage_type::iterator it = values_.find( key );
@@ -81,8 +86,9 @@ values::insert( const std::string &key, const std::string &value ) {
 		}
 		(*it).second->insert( value );
 	} else {
-		values_.insert( std::pair<key_type, value_type >( key,value_type( this->new_value_type() ) ) );
+		it = ( values_.insert( std::pair<key_type, value_type >( key,value_type( this->new_value_type() ) ) ) ).first;
 	}
+	return it;
 }
 
 values::~values(){

@@ -7,11 +7,11 @@
 
 
 
-#include "env_values.h"
+#include "request_values.h"
 
 using namespace mod_cpp;
 
-env_values::env_values( bool is_get ) :
+request_values::request_values( bool is_get ) :
 	is_get_( is_get )
 {
 
@@ -21,12 +21,12 @@ env_values::env_values( bool is_get ) :
 
 //! is request method get?
 bool
-env_values::is_get() {
+request_values::is_get() {
 	return is_get_;
 }
 
 
-env_values*
-env_values::new_value_type(){
-	return new env_values( is_get_ );
+request_values*
+request_values::new_value_type(){
+	return new request_values( is_get_ );
 }

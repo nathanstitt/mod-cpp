@@ -39,9 +39,9 @@ namespace mod_cpp {
 		iterator end();
 		const_iterator end() const;
 		
-		void insert( const std::string &value );
+		iterator insert( const std::string &value );
 		iterator insert( const std::string &key, const value_type &proxy );
-		void insert( const std::string &key, const std::string &value );
+		iterator insert( const std::string &key, const std::string &value );
 
 
 

@@ -10,8 +10,9 @@
 #ifndef _MOD_CPP_CHUNKS_BASE_H_
 #define _MOD_CPP_CHUNKS_BASE_H_
 
-#include "mod_cpp/value_map.h"
+#include "mod_cpp/values.h"
 #include "mod_cpp/request.h"
+#include <list>
 
 namespace mod_cpp {
 
@@ -31,7 +32,7 @@ namespace mod_cpp {
 
 			virtual bool is_valid();
 
-			virtual iterator output( request& stream , value_map &vars ) = 0;
+			virtual iterator output( request& stream , values &vars ) = 0;
 
 			iterator self();
 
