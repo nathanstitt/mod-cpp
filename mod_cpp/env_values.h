@@ -6,8 +6,8 @@
  */
 
 
-#ifndef _MOD_CPP_ENV_VARS_H_
-#define _MOD_CPP_ENV_VARS_H_
+#ifndef _MOD_CPP_ENV_VALUES_H_
+#define _MOD_CPP_ENV_VALUES_H_
 
 #include "mod_cpp/value_map.h"
 
@@ -28,4 +28,4 @@ namespace mod_cpp {
 }
 
 
-#endif // _MOD_CPP_ENV_VARS_H_
+#endif // _MOD_CPP_ENV_VALUES_H_

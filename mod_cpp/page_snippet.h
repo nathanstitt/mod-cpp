@@ -15,39 +15,22 @@
 #include "mod_cpp/parameter.h"
 #include "mod_cpp/request.h"
 
-namespace mod_cpp {
-	class page_snippet;
-}
 
 namespace mod_cpp {
 	class page_snippet {
 	public:
 		typedef boost::shared_ptr<page_snippet> ptr;
-		
 
-		bool add_snippet( const ptr& snippet,const std::list<parameter>& p );
-
-		//		virtual std::string get_argument();
+		bool add_snippet( const ptr& snippet );
 
 		page_snippet();
 
 		virtual ~page_snippet();
-
 		void virtual output_yourself( request& req );
-
 	private:
-
 		void output_children( request& req );
-		struct children {
-			ptr child;
-			std::list<parameter> parameters;
-		};
-		
 		std::list<children> children_;
-
-		std::string argument_;
 	};
-
 }
 
 inline
