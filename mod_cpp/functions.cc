@@ -11,11 +11,15 @@
 #include <boost/lexical_cast.hpp>
 #include <boost/tokenizer.hpp>
 #include <iostream>
+#include <iterator>
+#include <string>
 #include "tmplsql/rdms.h"
 
 #include "mod_cpp/permission.h"
 #include "mod_cpp/user_groups.h"
 #include "mod_cpp/group.h"
+#include "mod_cpp/login.h"
+#include "mod_cpp/encode_decode.h"
 
 static std::string tmpl_dir_;
 static time_t tmpl_cache_time_ = 0;
@@ -27,6 +31,7 @@ static bool cache_enabled_ = true;
 
 static mod_cpp::values_proxy snippet_root;
 
+
 std::string&
 mod_cpp::tmpl_dir(){
 	return tmpl_dir_;
@@ -35,12 +40,9 @@ mod_cpp::tmpl_dir(){
 
 bool
 set_tmpl_dir( const char* location ){
-	std::cout << "Set tmpl dir\n";
 	if ( !  access( location,R_OK | X_OK ) ){
 		tmpl_dir_ = location;
-		std::cout << "Set tmpl dir\n";
 		snippet_root.set( new mod_cpp::html_snippet( location ) );
-		std::cout << "Set tmpl dir\n";
 		return true;
 	}  else {
 		return false;
@@ -91,6 +93,8 @@ child_init(){
 
 		mod_cpp::users::read_perm_tree();
 		mod_cpp::users::initialize_group_perms();
+
+		mod_cpp::users::login::register_self();
 	}
 };
 
@@ -101,9 +105,9 @@ disable_caching( bool value ){
 
 void
 cleanup_mess(){
-	std::cerr << "Cleaning Up\n";
+	std::cout << "Cleaning Up\n";
 	mod_cpp::users::reap_groups();
-	std::cerr << "Finis!\n";
+	std::cout << "Finis!\n";
 }
 
 time_t
@@ -112,39 +116,51 @@ mod_cpp::tmpl_cache_seconds(){
 }
 
 
-mod_cpp::html_snippet*
+mod_cpp::values_proxy
 mod_cpp::site_root(){
-	value_map *vm = &(*snippet_root);
-	if ( vm ) {
-		mod_cpp::html_snippet *snip = dynamic_cast<mod_cpp::html_snippet*>( &(*vm) );
-		if ( snip ){
-			return snip;
-		} else {
-			return 0;
-		}
-	} else {
-		return 0;
-	}
+	return snippet_root;
 }
 
 mod_cpp::values_proxy
-mod_cpp::get_snippet( const std::string& name ){
-
+mod_cpp::get_snippet( std::string name ){
 	values_proxy snip = snippet_root;
+	std::cout << "get_snippet looking for " << name << std::endl;
+	if ( name.empty() ){
+		page_snippet::iterator it = snip->find( "index.html" );
+		if (  snip->end() != it ){
+			return (*it).second;	
+		}
+	}
+
+	if ( name [ 0 ] == '/' ){
+		name.erase(0,1);
+	}
+
+	if ( name [ name.size() -1 ] == '/' ){
+		name.resize( name.size() -1 );
+	}
 
 	boost::escaped_list_separator<char> sep( '\\',  '/', '\"');
 	boost::tokenizer< boost::escaped_list_separator<char> > tok( name, sep );
 	bool success = true;
-
        	boost::tokenizer< boost::escaped_list_separator<char> >::iterator file = tok.begin();
 	for( ; tok.end() != file; ++file ){
+		std::cout << " trying " << *file;
 		page_snippet::iterator it = snip->find( *file );
 		if (  snip->end() != it ){
+			std::cout << "found" << std::endl;
 			snip = (*it).second;
 		} else {
-			success = false;
-			break;
+			std::cout << " not found "   << std::endl;
+			it = snip->find( *file + "/index.html" );
+			if (  snip->end() != it ){
+				snip = (*it).second;
+			} else {
+				success = false;
+				break;
+			}
 		}
+
 	}
 
 	if ( success ) {
@@ -155,8 +171,26 @@ mod_cpp::get_snippet( const std::string& name ){
 }
 
 
+std::string
+mod_cpp::b64_encode( std::string txt ) {
+	std::string out;
+	std::insert_iterator< std::string > ii(out, out.begin() );
+	Base64Encoder<std::string::iterator, std::insert_iterator< std::string > > d;
+	d.Finish( d.Filter(ii, txt.begin(), txt.end() ) );
+	return out;
+}
 
 
+
+
+std::string
+mod_cpp::b64_decode( std::string txt ){
+	std::string out;
+	std::insert_iterator< std::string > ii(out, out.begin() );
+	Base64Decoder<std::string::iterator, std::insert_iterator< std::string > > d;
+	d.Finish( d.Filter(ii, txt.begin(), txt.end() ) );
+	return out;
+}
 
 
 std::string

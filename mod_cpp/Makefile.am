@@ -20,12 +20,14 @@ chunks_base.cc \
 chunks_text.cc \
 chunks_setvalues.cc \
 chunks_print.cc \
+chunks_debug.cc \
 chunks_ifstmt.cc \
 chunks_eq_ifstmt.cc \
 chunks_ne_ifstmt.cc \
 chunks_gt_ifstmt.cc \
 chunks_lt_ifstmt.cc \
 chunks_exists_ifstmt.cc \
+chunks_not_exists_ifstmt.cc \
 chunks_loop.cc \
 chunks_endloop.cc \
 chunks_endif.cc \
@@ -33,7 +35,9 @@ chunks_include.cc \
 user.cc \
 group.cc \
 user_groups.cc \
-permission.cc 
+permission.cc \
+login.cc \
+encode_decode.cc
 
 libmod_cpp_la_LDFLAGS = -rdynamic -ltmplsql -lomnithread  -lstdc++ -lcppunit $(TMPLSQL_LIBS)
 

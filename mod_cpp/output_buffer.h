@@ -32,7 +32,7 @@ namespace mod_cpp {
 		void set_buffered( bool val );
 
 		//! is output being buffered?
-		bool is_buffered();
+		bool is_buffered() const;
 	protected:
 		int overflow(int c);
 	private:

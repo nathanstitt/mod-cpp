@@ -10,7 +10,7 @@
 
 #include <boost/thread/recursive_mutex.hpp>
 #include "mod_cpp/tree.h"
-#include "mod_cpp/request.h"
+
 #include "mod_cpp/value_map.h"
 
 #include "boost/shared_ptr.hpp"

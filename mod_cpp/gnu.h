@@ -24,11 +24,11 @@
 #if (__GNUC__ < 3)
 
 #include <hash_map>
-#include <rope>
+
 namespace gnu = std;
 #else
 #include <ext/hash_map>
-#include <ext/rope>
+
 #if ( __GNUC_MINOR__ > 0 )
 
 namespace gnu = __gnu_cxx;

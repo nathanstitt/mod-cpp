@@ -47,7 +47,7 @@ loop::output( request& stream ) {
 	value_map::value_type value_tree = stream.values();
 
 	iterator ret_val = match_->self();
-	
+	std::cout << "value: " << value_ << std::endl;
 	value_map::value_type real_val = value_map::get_value(  value_tree , value_ );
 	
 	if ( real_val ){
@@ -55,6 +55,7 @@ loop::output( request& stream ) {
 		value_map::value_type alias = value_map::get_value( value_tree, name_ );
 		if ( ! alias ){
 			alias = value_map::insert_value( value_tree , name_ );
+			alias->merge( real_val );
 		}
 
 		value_map::value_type count = value_map::get_value( value_tree, "loops."+name_+".count" );
@@ -71,16 +72,22 @@ loop::output( request& stream ) {
 
 		if ( count_ && cur_count > count_ ) {
 			ret_val = match_->self();
-		} else if ( cur_count < real_val->size() ) {
-			alias->clear();
-			value_map::iterator it = real_val->begin();
-			for ( unsigned int i = 0; i< cur_count; ++i ){
-				++it;
-			}
-			alias->merge( (*it).second );
+		}  else if ( cur_count < real_val->size() ) {
+// 			alias->clear();
+// 			value_map::iterator it = real_val->begin();
+// 			value_map::iterator val;
+// 			for ( unsigned int i = 0; i<= cur_count; ++i ){
+// 				std::cout << "     " << (*it).first << std::endl;
+// 				val = it;
+// 				++it;
+// 			}
+// 			alias->insert( (*val).first,(*val).second );
 			ret_val = this->self();
 			++cur_count;
-			count->set_single_value( boost::lexical_cast<std::string>( cur_count ) );
+			try {
+				count->set_single_value( boost::lexical_cast<std::string>( cur_count ) );
+			}
+			catch ( boost::bad_lexical_cast &) { }
 		}
 	}
 

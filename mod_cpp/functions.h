@@ -29,8 +29,12 @@ namespace mod_cpp {
 	extern std::string get_sql_username();
 	extern std::string get_sql_database();
 	extern bool cache_enabled();
-	extern values_proxy get_snippet( const std::string& name );
-	extern html_snippet* site_root();
+	extern values_proxy get_snippet( std::string name );
+	extern values_proxy site_root();
+	// to be used only on SMALL strings
+	extern std::string b64_encode( std::string name );
+	extern std::string b64_decode( std::string name );
+
 }
 
 #endif // _MOD_CPP__FUNCTIONS_H_

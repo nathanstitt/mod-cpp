@@ -49,7 +49,7 @@ output_buffer::set_buffered ( bool val ){
 }
 
 bool
-output_buffer::is_buffered(){
+output_buffer::is_buffered() const{
 	return buffer_;
 }
 

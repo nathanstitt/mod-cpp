@@ -136,7 +136,7 @@ user::valid() const {
 void
 user::initialize( user::id_t id ){
 	tmplsql::handle h;
-	std::cout << "Handle status is: " << h->ping() << std::endl;
+
 
 	*h << "select disabled,login,password," 
 	   << tmplsql::rdms::epoch_date("last_pageview") << "," 

@@ -19,11 +19,13 @@
 #include "mod_cpp/chunks_gt_ifstmt.h"
 #include "mod_cpp/chunks_lt_ifstmt.h"
 #include "mod_cpp/chunks_print.h"
+#include "mod_cpp/chunks_debug.h"
 #include "mod_cpp/chunks_setvalues.h"
 #include "mod_cpp/chunks_text.h"
 #include "mod_cpp/chunks_loop.h"
 #include "mod_cpp/chunks_endloop.h"
 #include "mod_cpp/chunks_include.h"
 #include "mod_cpp/chunks_exists_ifstmt.h"
+#include "mod_cpp/chunks_not_exists_ifstmt.h"
 
 #endif // _MOD_CPP_CHUNKS_H_

@@ -45,13 +45,13 @@ namespace mod_cpp {
 	struct para : public styled_element { para( style value=def() ) : styled_element("para", value ) { } };
 	struct hr : public styled_element { hr( style value=def() ) : styled_element("hr", value ) { } };
 	struct div: public styled_element { div( style value=def() ) : styled_element("div", value ) { } };
-	std::ostream &end_div(std::ostream &str) { return str << "</div>"; }
+	inline std::ostream &end_div(std::ostream &str) { return str << "</div>"; }
 	struct tr: public styled_element { tr( style value=def() ) : styled_element("tr", value ) { } };
-	std::ostream &end_tr(std::ostream &str) { return str << "</tr>"; }
+	inline std::ostream &end_tr(std::ostream &str) { return str << "</tr>"; }
 	struct td: public styled_element { td( style value=def() ) : styled_element("td", value ) { } };
-	std::ostream &end_td(std::ostream &str) { return str << "</td>"; }
+	inline std::ostream &end_td(std::ostream &str) { return str << "</td>"; }
 	struct strong: public styled_element { strong( style value=def() ) : styled_element("strong", value ) { } };
-	std::ostream &end_strong(std::ostream &str) { return str << "</strong>"; }
+	inline std::ostream &end_strong(std::ostream &str) { return str << "</strong>"; }
 
 	struct table: public styled_element {
 		table( int border=0,int cellpadding=0,int cellspacing=0, style value=def() ) : 

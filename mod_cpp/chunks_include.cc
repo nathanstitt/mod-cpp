@@ -28,7 +28,7 @@ include::output( request& stream  ){
 
 	if ( snippet_ ) {
 		
-		html_snippet *snip = dynamic_cast<html_snippet*>( &(*snippet_) );
+		page_snippet *snip = dynamic_cast<page_snippet*>( &(*snippet_) );
 		if ( snip ){
 			if ( stream.inc_recursive_count() < 100 ){
 				snip->output_yourself( stream );

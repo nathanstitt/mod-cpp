@@ -35,7 +35,7 @@ static bool set_cookie(request_rec *r);
 static const time_t valid_time = 10800; // 3 hours
 static const time_t expires = 604800; // number of seconds in one week
 static const char* name = "BBCookie"; // default name of cookie
-static const char* domain = "test.allmed.net";
+//static const char* domain = "test.allmed.net";
 static const short int num_rand_pool_buckets = 100; // how much randomness should be cached
 static const short int num_cookie_bytes = 16; // number of bytes long the cookie should be
 static short int cur_rand_pool_pos = 16000;
@@ -56,7 +56,7 @@ typedef gnu::hash_map< std::string,user_info,str_hash > user_map_t;
 static user_map_t user_map;
 
 mod_cpp::users::user_proxy
-mod_cpp::users::get_current_user( request_rec *r){
+mod_cpp::users::get_current_user(  request_rec *r){
 	std::string cookie = get_cookie( r );
 	if ( ! cookie.empty() ){
 		boost::recursive_mutex::scoped_lock scoped_lock( mutex );
@@ -175,7 +175,7 @@ set_cookie(request_rec *r) {
 	       << std::setprecision(2) << tms.tm_min << ":"
 	       << std::setprecision(2) << tms.tm_sec << " GMT";
 
-	cookie << "; domain=" << domain;
+	cookie << "; domain=" << r->server->server_hostname;
 
 	apr_table_setn(r->headers_out,"Set-Cookie", apr_pstrdup(r->pool, cookie.str().c_str() ) );
 	apr_table_setn(r->notes, "cookie", apr_pstrdup(r->pool, cookie.str().c_str()));

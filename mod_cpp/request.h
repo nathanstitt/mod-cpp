@@ -25,27 +25,29 @@ namespace mod_cpp {
 		
 	public:
 		friend int ::mod_cpp_call_handler( request_rec *r );
+		request_rec * raw() const;
 
-
-		value_map::value_type values();
+		value_map::value_type values() const;
 
 		//! dump request detail in ( hopefully ) nicely formatted html
-		void dump();
+		void dump() const ;
 
 		//! returns number of bytes written to client, -1 on failure
 		unsigned int flush_buffer();
 		void clear_buffer();
+		users::user_proxy user() const;
 		void set_buffered( bool val );
-		bool is_buffered();
-		void dump_node( value_map::value_type node, int depth = 0 );
+		bool is_buffered() const;
+		void dump_node( value_map::value_type node, int depth = 0 ) const;
 		int inc_recursive_count();
-		std::string domain();
+		std::string domain() const;
 	private:
 		request(  request_rec *r );
-
+		value_map::value_type values_;
+		users::user_proxy user_;
 		~request();
 
-		value_map::value_type values_;
+		
 
 		output_buffer output_buffer_;
 

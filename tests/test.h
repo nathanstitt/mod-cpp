@@ -18,7 +18,7 @@ public:
 
 
 extern "C" {
-	extern mod_cpp::page_snippet* test_harness();
+	extern mod_cpp::values_proxy test_harness();
 }
 
 

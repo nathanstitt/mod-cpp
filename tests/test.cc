@@ -16,10 +16,10 @@
 #include <cppunit/TextOutputter.h>
 
 
-mod_cpp::page_snippet*
+mod_cpp::values_proxy
 test_harness(){
 	test_runner *runner = new test_runner();
-	return runner;
+	return mod_cpp::values_proxy(runner);
 }
 
 

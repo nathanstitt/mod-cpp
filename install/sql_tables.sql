@@ -1,9 +1,5 @@
 
 
-
-
-
-
 drop sequence users_id_seq;
 drop table users;
 create table users (
@@ -11,6 +7,7 @@ create table users (
 	disabled boolean,
 	login text not null,
 	password text not null,
+	company text null,
 	last_pageview timestamp,
 	created_on timestamp not null default now()
 );
@@ -121,4 +118,4 @@ insert into permissions(name) values ( 'users' );
 insert into permission_tree( permission_id,parent ) values ( currval('permissions_id_seq'),currval('permissions_id_seq') - 3 );
 
 
-
+\i catalog.sql

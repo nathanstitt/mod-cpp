@@ -155,6 +155,8 @@ get_command( const std::string &command, unsigned int line_number, const mod_cpp
 		ret_val = new mod_cpp::chunks::endloop( line_number, it_end );
 	} else if ( "include" == command_type ) {
 		ret_val = new mod_cpp::chunks::include( line_number, it_end, remainder );
+	} else if ( "debug" == command_type ) {
+		ret_val = new mod_cpp::chunks::debug( line_number, it_end );
 	} else {
 		ret_val = new mod_cpp::chunks::text( line_number, it_end, "<b>[ unknown command ]</b>" );
 	}
@@ -231,6 +233,8 @@ get_if_stmt(  const std::string &str, unsigned int line_number, const mod_cpp::c
 	if ( word == tok.end() ){
 		return 0;
 	}
+
+
 	std::string name = *word;
 	if ( tok.end() != ++word ) {
 		std::string command = *word;
@@ -244,10 +248,13 @@ get_if_stmt(  const std::string &str, unsigned int line_number, const mod_cpp::c
  				ret_val = new mod_cpp::chunks::gt_ifstmt( line_number,end,name,value );
  			} else if ( "lt" == command ){
  				ret_val = new mod_cpp::chunks::lt_ifstmt( line_number,end,name,value );
- 			}  else if ( "exists" == command ){
- 				ret_val = new mod_cpp::chunks::exists_ifstmt( line_number,end,name );
  			}
+		} else if ( "exists" == command ) {
+			ret_val = new mod_cpp::chunks::exists_ifstmt( line_number,end,name );
+		}  else if ( "not_exists" == command ) {
+			ret_val = new mod_cpp::chunks::not_exists_ifstmt( line_number,end,name );
 		}
+
 	}
 	return ret_val;	
 }
@@ -281,7 +288,17 @@ get_loop_stmt(  const std::string &command, unsigned int line_number, const mod_
 		}
 	}
 	if ( ! name.empty() && ! value.empty() ){
-		ret_val = new mod_cpp::chunks::loop( line_number,end,name,value, boost::lexical_cast<unsigned int>( limit ) );
+		if ( limit.empty() ){
+			ret_val = new mod_cpp::chunks::loop( line_number,end,name,value,0 );
+		} else {
+			try {
+				ret_val = new mod_cpp::chunks::loop( line_number,end,name,value, boost::lexical_cast<unsigned int>( limit ) );
+			}
+			catch( boost::bad_lexical_cast &) {
+				ret_val = new mod_cpp::chunks::loop( line_number,end,name,value,0 );
+			}
+		}
+		
 	}
 	return ret_val;
 }

@@ -90,7 +90,7 @@ html_snippet::output_yourself( request& req ) {
 	// make a quick check if we need to refresh or not
 	this->refresh();
 	boost::recursive_mutex::scoped_lock scoped_lock(mutex_);
-	req << "ouputing html_snippet " << location_ << " - last refresh =  " << time(0) - last_read_time_ << " seconds ago " << std::endl;
+	//	req << "ouputing html_snippet " << location_ << " - last refresh =  " << time(0) - last_read_time_ << " seconds ago " << std::endl;
 
 
 	for ( 	chunks::base::storage_type::iterator it=chunks_.begin(); chunks_.end() != it ; it = (*it)->output( req ) ) { }

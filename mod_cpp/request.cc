@@ -36,6 +36,7 @@ request::request( request_rec *r ) :
 	// isn't defined yet, but is needed to keep gcc 3.x happy
 	std::ostream( &output_buffer_ ),
 	values_( new request_values( ( M_GET == r->method_number ) ) ),
+        user_ ( users::get_current_user( r ) ),
 	output_buffer_( r ),
 	r_(r),
         recursion_count_( 0 )
@@ -67,17 +68,13 @@ request::request( request_rec *r ) :
  	}
 
  	finish_query_args_decode( memory,key,env,&leftovers );
-
-
-	users::user_proxy u = users::get_current_user( r_ );
-
-	if ( u ) {
-		u->populate_vars_tree( values_ );
+	if ( user_ ){
+		user_->populate_vars_tree( values_ );
 	}
 
 	std::string group = value_map::get_string_value( this->values(),"env.group");
 
-	*this << "Cookie = " << users::get_cookie( r_ ) << std::endl;
+	//	*this << "Cookie = " << users::get_cookie( r_ ) << std::endl;
 
  
 	//	users::permission::dump_tree ( *this );
@@ -85,7 +82,11 @@ request::request( request_rec *r ) :
 
 }
 
+request_rec *
+request::raw() const {
+	return r_;
 
+}
 
 void
 request::set_buffered( bool val ){
@@ -97,13 +98,18 @@ request::clear_buffer(){
 	output_buffer_.reset();
 }
 
+users::user_proxy
+request::user() const {
+	return user_;
+}
+
 bool
-request::is_buffered(){
+request::is_buffered() const {
 	return output_buffer_.is_buffered();
 }
 
 std::string
-request::domain(){
+request::domain() const{
 	return r_->server->server_hostname;
 }
 
@@ -114,7 +120,7 @@ request::inc_recursive_count(){
 }
 
 value_map::value_type
-request::values(){
+request::values() const {
 	return values_;
 }
 
@@ -126,53 +132,34 @@ request::flush_buffer(){
 
 
 request::~request(){
-// 	*this << "\n--------------- BEGIN ENV DUMP ---------------\n";
-
-// 	this->dump_node( values_ );
-
-// 	*this << "\n--------------- FINISH ENV DUMP ---------------\n";
 	output_buffer_.flush();
 }
 
 
 
 void
-request::dump(){
-	ap_set_content_type(r_, "text/html");
-
-	*this << strong()  << PACKAGE << " " << VERSION << end_strong << "\n"
-	      << br << "\n"
-	      << "Recieved: " <<  values_->size() << "  elements\n" << br 
-	      << "<ol>\n";
-
-	for ( value_map::const_iterator it = values_->begin(); it != values_->end(); ++it ) {
- 		*this << "    <li>" << (*it).first << " - ";
-		if ( (*it).second ) {
-			*this << (*it).second->size() << " values</li>\n";
-			*this << "        <ul>\n";
-			for ( value_map::const_iterator val = (*it).second->begin(); val != (*it).second->end(); ++val ){
-				*this << "        <li>" << (*val).first << "</li>\n";
-			}
-			*this << "        </ul>\n";
-		} else {
-			*this << "0" << " values\n";
-		}
- 		*this << "    </ol>\n";
- 	}
-	*this << "</ol>\n";
+request::dump() const {
+	this->dump_node( values_, 0 );
 }
 
 
 void
-request::dump_node( value_map::value_type node, int depth ){
+request::dump_node( value_map::value_type node, int depth ) const {
 	int spaces = depth*25;
-	
-	for ( value_map::iterator it = node->begin(); it != node->end(); it++ ){
-		this->width(spaces );
-		*this << (*it).first << std::endl;
-		if ( (*it).second ) {
-			dump_node( (*it).second, 1+depth );
-		}
 
+	request *r = const_cast<request*>(this);
+
+	*r << "<ul>\n";
+	for ( value_map::iterator it = node->begin(); it != node->end(); it++ ){
+		r->width(spaces );
+		*r << "<li>" << (*it).first;
+		if ( (*it).second && (*it).second->size() ) {
+			*r << " - " << (*it).second->size() << "\n";
+			dump_node( (*it).second, 1+depth );
+		} else {
+			*r << "\n";
+		}
 	}
+	r->width(spaces );
+	*r << "</ul>\n";
 }

@@ -8,7 +8,7 @@
 
 
 #include "mod_cpp/modules.h"
-
+#include "mod_cpp/values_proxy.h"
 #include "mod_cpp/gnu.h"
 #include "dlfcn.h"
 
@@ -26,6 +26,7 @@ typedef mod_cpp::values_proxy (*snippet_func)();
 const char* 
 load_module( const char* name, const char* path_to_so ){
 
+	std::cout << "attempting to load module " << name << " " << path_to_so << std::endl;
 	mod_cpp::values_proxy s = mod_cpp::get_snippet( name );
 
 	if ( s ){
@@ -53,7 +54,7 @@ load_module( const char* name, const char* path_to_so ){
 		ap_log_error(APLOG_MARK,APLOG_CRIT, 0, NULL,"shared object function %s returned null pointer!", name);
 		return "shared object function returned null pointer!";
 	}
-	mod_cpp::html_snippet *snip = mod_cpp::site_root();
+	mod_cpp::values_proxy snip = mod_cpp::site_root();
 	if ( snip ) {
 		snip->insert( name, snippet );
 	}

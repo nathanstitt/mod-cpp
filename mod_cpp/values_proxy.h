@@ -9,6 +9,7 @@
 #define _MOD_CPP_VALUES_PROXY_H_
 
 #include <boost/thread/recursive_mutex.hpp>
+#include "mod_cpp/exceptions.h"
 
 namespace mod_cpp {
 	class value_map;
@@ -16,7 +17,7 @@ namespace mod_cpp {
 	class values_proxy {
 
 	public:
-		struct bad_dref {};
+		
 
 		values_proxy();
 		values_proxy( const values_proxy &vp );

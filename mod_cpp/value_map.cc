@@ -117,9 +117,6 @@ value_map::get_element_num( unsigned int index ){
 	}
 	if ( i == index && it != values_.end()){
 		ret_val = (*it).first;
-		std::cout << "map found element num " << i << " ret " << ret_val << std::endl;
-	} else {
-		std::cout << "map did not find element num " << i << std::endl;
 	}
 	return ret_val;
 }
