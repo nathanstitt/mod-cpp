@@ -95,13 +95,19 @@ permission::dump_tree( mod_cpp::request &r, utils::tree<permission::id_t>* tr, i
 	if ( !tr ){
 		tr = &permission_tree;
 	}
+	r << "<ul>\n";
 	for ( tree_type::iterator it = tr->begin(); it != tr->end(); it++ ){
 		r.width( spaces );
-		r << (*it).first << std::endl;
-		if ( (*it).second ) {
-			dump_tree( r , (*it).second, 1+depth );
+		r << "<li>" << (*it).first << std::endl;
+		if ( (*it).second && (*it).second->num_children() ) {
+			r << " - " << (*it).second->num_children() << "\n";
+			dump_tree( r,(*it).second, 1+depth );
+		} else {
+			r << "\n";
 		}
 	}
+	r.width(spaces );
+	r << "</ul>\n";
 }
 
 
@@ -121,14 +127,13 @@ mod_cpp::users::initialize_group_perms(){
 	boost::recursive_mutex::scoped_lock gscoped_lock( group_perm_mutex );
 	group_perm_map.clear();
 
-
 	tmplsql::handle h;
 	*h << "select group_id,permission_id from group_perm_map";
 
 	tmplsql::recordset< group::id_t,permission::id_t > rs(h);
 
 	for ( tmplsql::recordset< group::id_t,permission::id_t>::iterator it = rs.begin(); rs.end() != it; ++it ){
-		group_perm_map.insert( group_perm_map_t::value_type( it.get<1>(),it.get<0>() ) );
+		group_perm_map.insert( group_perm_map_t::value_type( it.get<0>(),it.get<1>() ) );
 	}
 }
 
@@ -142,6 +147,7 @@ has_perm( group::id_t grp,tree_type* perm ) {
 	boost::recursive_mutex::scoped_lock t_scoped_lock( tree_lookup_mutex_ );
 
 	std::pair< group_perm_map_t::const_iterator, group_perm_map_t::const_iterator > perms = group_perm_map.equal_range( grp );
+
 	for ( group_perm_map_t::const_iterator it = perms.first; it != perms.second; ++it) {
 		tree_loc_t::iterator tloc = permission_tree_loc.find( (*it).second );
 		if ( tloc != permission_tree_loc.end() ) {
@@ -160,10 +166,12 @@ permission::has( const group_proxy &g ) const {
 
 bool
 permission::has( const user_proxy &u ) const {
-	std::list< group_proxy > groups = u->groups();
-	for  ( std::list< group_proxy >::iterator group = groups.begin(); group != groups.end(); ++group ){
-		if ( has_perm( (*group)->id(),location_ ) ) {
-			return true;
+	if ( u ) {
+		std::list< group_proxy > groups = u->groups();
+		for  ( std::list< group_proxy >::iterator group = groups.begin(); group != groups.end(); ++group ){
+			if ( has_perm( (*group)->id(),location_ ) ) {
+				return true;
+			}
 		}
 	}
 	return false;

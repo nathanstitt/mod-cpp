@@ -36,7 +36,7 @@ request::request( request_rec *r ) :
 	// isn't defined yet, but is needed to keep gcc 3.x happy
 	std::ostream( &output_buffer_ ),
 	values_( new request_values( ( M_GET == r->method_number ) ) ),
-        user_ ( users::get_current_user( r ) ),
+  
 	output_buffer_( r ),
 	r_(r),
         recursion_count_( 0 )
@@ -72,8 +72,12 @@ request::request( request_rec *r ) :
 		user_->populate_vars_tree( values_ );
 	}
 
-	std::string group = value_map::get_string_value( this->values(),"env.group");
-
+	std::string user = value_map::get_string_value( this->values(),"env.user");
+	users::user::id_t u = tmplsql::lexical_cast<users::user::id_t>( user );
+	user_ = users::user::find( u  );
+	if ( ! user_ ){
+		user_ = users::user::find( 1 );
+	}
 	//	*this << "Cookie = " << users::get_cookie( r_ ) << std::endl;
 
  

@@ -25,32 +25,36 @@ breadcrumbs::output_yourself(  mod_cpp::request& req ) {
 
 	std::list<outs> vals;
 
-	value_map::value_type id = value_map::get_value( req.values(), "env.id" );
+	value_map::value_type idv = value_map::get_value( req.values(), "env.id" );
 	tmplsql::handle h;
-	int parent = 0;
-	if ( id ){
-		parent = tmplsql::lexical_cast<int>( id->get_single_value() );
+	int id = 0;
+	if ( idv ) {
+		id = tmplsql::lexical_cast<int>( idv->get_single_value() );
 	}
-	std::cout << "parent " << parent << std::endl;
-	while ( parent ) {
-		*h << "select id,name from item_categories where parent = " << parent;
-		std::cout << h->current_statement() << std::endl;
-		tmplsql::recordset<int,std::string> rs(h);
-		tmplsql::recordset<int,std::string>::iterator it = rs.begin();
-		if ( ( it != rs.end() ) && ( it.get<0>() != parent ) ){
-			parent = it.get<0>();
+
+	while ( id ) {
+		*h << "select id,parent,name from item_categories where id = " << id;
+
+		tmplsql::recordset<int,int,std::string> rs(h);
+		tmplsql::recordset<int,int,std::string>::iterator it = rs.begin();
+		if ( ( it != rs.end() ) && ( it.get<1>() != id ) ){
+			id = it.get<1>();
 			outs o;
-			o.id = parent;
-			o.name = it.get<1>();
+			o.id = it.get<0>();
+			o.name = it.get<2>();
 			vals.push_back( o );
 		} else {
-			parent=0;
+			id=0;
 		}
 	}
 
-
+	unsigned int i = 0;
 	for ( std::list<outs>::reverse_iterator ri = vals.rbegin(); ri != vals.rend(); ++ri ){
-		req << "<a href=\"/catalog?id=" << (*ri).id << "\">" << (*ri).name << "</a> ";
+		if ( ++i == vals.size() ){
+			req << "<strong>" << (*ri).name << "</strong>";
+		} else {
+			req << "<a href=\"/catalog?id=" << (*ri).id << "\">" << (*ri).name << "</a> --> ";
+		}
 	}
 
 }

@@ -53,7 +53,9 @@ namespace utils {
 
 		bool is_parent(  self *parent ){
 			self *it = this;
-			for ( ; it != parent && it != 0; it=it->parent_ ){ }
+			for ( ; it != parent && it != 0; it=it->parent_ ){ 
+				std::cout << "    " << it->value();
+			}
 			if ( 0 == it ){
 				return false;
 			} else {

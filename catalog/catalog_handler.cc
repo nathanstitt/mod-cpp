@@ -10,11 +10,15 @@
 #include "categories.h"
 #include "showitems.h"
 #include "breadcrumbs.h"
+#include "textcrumbs.h"
 
 #include "mod_cpp/value_map.h"
 #include "mod_cpp/functions.h"
 #include "mod_cpp/html_snippet.h"
+#include "mod_cpp/permission.h"
+
 #include "tmplsql/tmplsql.h"
+
 #include "config.h"
 
 using namespace mod_cpp;
@@ -32,8 +36,10 @@ catalog(){
 	values_proxy c( new breadcrumbs );
 	parent->insert( "breadcrumbs",c );
 
-	return mod_cpp::values_proxy( parent );
+	values_proxy d( new textcrumbs );
+	parent->insert( "textcrumbs",d );
 
+	return mod_cpp::values_proxy( parent );
 }
 
 
@@ -50,5 +56,8 @@ catalog_handler::output_yourself(  mod_cpp::request& req ) {
 	} else {
 		req << "Failed to location template file catalog.html\n";
 	}
+
+	users::permission::dump_tree( req );
+
 }
 

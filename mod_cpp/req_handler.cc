@@ -39,11 +39,10 @@ mod_cpp_call_handler( request_rec *r ) {
 	server += ")";
 	apr_table_setn(r->headers_out, "Server", server.c_str() );
 
-// 	if ( r->content_type && strcmp(r->content_type, "text/html") && strcmp(r->content_type, "text/plain") ) {
-// 				std::cout << "NO HANDLE " << r->content_type << std::endl;
-// 				ap_rputs( r->content_type, r );
-// 		return DECLINED;
-// 	}
+	if ( r->content_type && strcmp(r->content_type, "text/html") && strcmp(r->content_type, "text/plain") && strcmp(r->content_type, "text/css") ) {
+		std::cout << "NO HANDLE " << r->content_type << std::endl;
+		return DECLINED;
+	}
 
  	mod_cpp::request req(r);
 

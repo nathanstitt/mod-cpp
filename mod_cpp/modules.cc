@@ -26,7 +26,6 @@ typedef mod_cpp::values_proxy (*snippet_func)();
 const char* 
 load_module( const char* name, const char* path_to_so ){
 
-	std::cout << "attempting to load module " << name << " " << path_to_so << std::endl;
 	mod_cpp::values_proxy s = mod_cpp::get_snippet( name );
 
 	if ( s ){

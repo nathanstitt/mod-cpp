@@ -88,34 +88,42 @@ create index group_perm_map_index3 on group_perm_map( group_id );
 
 
 
-insert into users( login,password ) values ( 'nas','' );
+insert into users( login,password ) values ( 'nas','' ); -- 1
 insert into groups(name,admin) values ( 'admins',currval('users_id_seq') );
 insert into group_tree( group_id,parent ) values ( currval('groups_id_seq'),currval('groups_id_seq') );
-insert into user_group_map( user_id,group_id ) values ( currval('groups_id_seq'),currval('users_id_seq') );
+insert into user_group_map( user_id,group_id ) values ( currval('groups_id_seq'),currval('users_id_seq') ); 
 
 
-insert into users( login,password ) values ( 'holiday','' );
+insert into users( login,password ) values ( 'holiday','' ); -- 2
 insert into groups(name,admin) values ( 'customers',currval('users_id_seq') );
-insert into group_tree( group_id,parent ) values ( currval('groups_id_seq'),currval('groups_id_seq') - 1 );
+insert into group_tree( group_id,parent ) values ( currval('groups_id_seq'), 1 );
+insert into user_group_map( user_id,group_id ) values ( currval('groups_id_seq'),currval('users_id_seq') ); 
 
-insert into users( login,password ) values ( 'airev','' );
+insert into users( login,password ) values ( 'airev','' ); -- 3
 insert into groups(name,admin) values ( 'airev',currval('users_id_seq') );
-insert into group_tree( group_id,parent ) values ( currval('groups_id_seq'),currval('groups_id_seq') - 1 );
+insert into group_tree( group_id,parent ) values ( currval('groups_id_seq'), 1 );
+insert into user_group_map( user_id,group_id ) values ( currval('groups_id_seq'),currval('users_id_seq') ); 
 
-insert into permissions(name) values ( 'root' );
-insert into permission_tree( permission_id,parent ) values ( currval('permissions_id_seq'),currval('permissions_id_seq') );
+insert into users( login,password ) values ( 'guest','' ); -- 4
+insert into groups(name,admin) values ( 'guest',currval('users_id_seq') );
+insert into group_tree( group_id,parent ) values ( currval('groups_id_seq'),1 );
+
+
+insert into permissions(name) values ( 'root' ); -- 1
+insert into permission_tree( permission_id,parent ) values ( currval('permissions_id_seq'),1 );
 insert into group_perm_map( permission_id,group_id ) values ( currval('permissions_id_seq'), ( select id from groups where name='admins' ) );
 
-insert into permissions(name) values ( 'items' );
-insert into permission_tree( permission_id,parent ) values ( currval('permissions_id_seq'),currval('permissions_id_seq') - 1 );
+insert into permissions(name) values ( 'items' ); -- 2
+insert into permission_tree( permission_id,parent ) values ( currval('permissions_id_seq'),1);
 
-insert into permissions(name) values ( 'show_no_show' );
-insert into permission_tree( permission_id,parent ) values ( currval('permissions_id_seq'),currval('permissions_id_seq') - 1 );
+
+insert into permissions(name) values ( 'categories' ); -- 3
+insert into permission_tree( permission_id,parent ) values ( currval('permissions_id_seq'),1 );
 insert into group_perm_map( permission_id,group_id ) values ( currval('permissions_id_seq'), ( select id from groups where name='airev' ) );
 
 
-insert into permissions(name) values ( 'users' );
-insert into permission_tree( permission_id,parent ) values ( currval('permissions_id_seq'),currval('permissions_id_seq') - 3 );
+--insert into permissions(name) values ( 'users' );
+--insert into permission_tree( permission_id,parent ) values ( currval('permissions_id_seq'),currval('permissions_id_seq') - 4 );
 
 
 \i catalog.sql
