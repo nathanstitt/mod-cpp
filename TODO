@@ -22,15 +22,37 @@
 </html>
 
 
+vars design:
+	rational
+		store vars, list of values, or single value
+
+	methods:
+		typedef vars iterator
+
+		std::string single_value();
+
+		vars* keyed_value( string key );
+
+		iterator begin();
+
+		iterator end();
+
+		insert( string value );
+
+		insert( string key, string value );
+
+
+
+
 base chunk class methods:
   ctor( int line_number );
   set_location( iterator self, iterator end );
   bool is_match( base_chunk );
   int line_number();
   bool validate();
-  void output( request& stream , &vars )
+  iterator  output( request& stream , &vars )
   iterator self();
-  
+
 
 
 parse until <? located, put all text before ( if any ) into text_holder_chunk,
