@@ -11,21 +11,12 @@
 #include "config.h"
 #include "mod_cpp/modules.h"
 #include "mod_cpp/values_proxy.h"
+#include "mod_cpp/functions.h"
+#include "mod_cpp/html_snippet.h"
 
 int
 mod_cpp_call_handler( request_rec *r ) {
 
-	mod_cpp::request req(r);
-	req << "testing one two three\n";
-	try {
-		req.dump();
-	}
-	catch (	mod_cpp::values_proxy::bad_dref ) {
-		req << "Caught bad pointer dereference\n";
-	}
-	if ( strcmp(r->handler, "mod_cpp_call_handler") ) {
-		return DECLINED;
-	}
 
 	std::string server = ap_get_server_version();
 	server += " (";
@@ -36,27 +27,43 @@ mod_cpp_call_handler( request_rec *r ) {
 	apr_table_setn(r->headers_out, "Server", server.c_str() );
 
 
-	//	mod_cpp::request req(r);
-	//	req << "testing one two three\n";
-	//	req.dump();
+	mod_cpp::request req(r);
+	req << "Cache Timeout set to: " << mod_cpp::tmpl_cache_time().minutes() << " Minutes\n";
+
+
+	mod_cpp::html_snippet snip("out.html");
+	req << "Loaded out.html - status is: " << snip.good() << std::endl;
+
+	try {
+		req.dump();
+	}
+	catch (	mod_cpp::values_proxy::bad_dref ) {
+		req << "Caught bad pointer dereference\n";
+	}
+
+// // 	if ( strcmp(r->handler, "mod_cpp_call_handler") ) {
+// // 		return DECLINED;
+// // 	}
+
+
 
 	return OK;
-	char *pi = r->path_info;
-	pi++;
+// 	char *pi = r->path_info;
+// 	pi++;
 
-	mod_cpp::page_snippet *ps = get_snippet( pi );
+// 	mod_cpp::page_snippet *ps = get_snippet( pi );
 
-	int ret_code = DECLINED;
-	try {
-		if ( ps ){
-			//req << *ps;
-			ret_code = OK;
-		}
-	}
+// 	int ret_code = DECLINED;
+// 	try {
+// 		if ( ps ){
+// 			//req << *ps;
+// 			ret_code = OK;
+// 		}
+// 	}
 
-	catch ( ... ) {
-		req << "Execption!\n";
-	}
-	return ret_code;
+// 	catch ( ... ) {
+// 		req << "Execption!\n";
+// 	}
+// 	return ret_code;
 }
 

@@ -10,7 +10,7 @@
 
 
 static std::string tmpl_dir_;
-
+static boost::posix_time::time_duration tmpl_cache_time_;
 
 std::string&
 mod_cpp::tmpl_dir(){
@@ -26,4 +26,23 @@ set_tmpl_dir( const char* location ){
 	}  else {
 		return false;
 	}
+}
+
+
+
+bool
+set_tmpl_cache_minutes( const char* minutes ) {
+	bool ret_val = true;
+	try {
+		tmpl_cache_time_ = boost::posix_time::minutes( boost::lexical_cast<long>(minutes) );
+	}
+	catch( boost::bad_lexical_cast &) {
+		ret_val = false;
+	}
+	return ret_val;
+}
+
+const boost::posix_time::time_duration&
+mod_cpp::tmpl_cache_time(){
+	return tmpl_cache_time_;
 }

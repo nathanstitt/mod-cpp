@@ -20,6 +20,7 @@ namespace mod_cpp {
 
 		class base {
 		public:
+			typedef std::list< base* > storage_type;
 			typedef std::list< base* >::iterator iterator;
 
 			base( unsigned int line_number, const iterator& end );

@@ -10,8 +10,25 @@
 
 using namespace mod_cpp;
 
+static values_proxy root_;
+
+values_proxy
+page_snippet::root() {
+	return root_;
+}
+
+bool
+page_snippet::good() {
+	return true;
+}
+
 void
 page_snippet::output_yourself( request& req, value_map& vals ) {
+	req << "ouputing myself " << this << std::endl;
+}
+
+void
+page_snippet::output_yourself( request& req ) {
 	req << "ouputing myself " << this << std::endl;
 }
 

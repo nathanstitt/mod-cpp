@@ -37,7 +37,18 @@ dnl --------------------------------
 AC_SUBST(LIBRARY_VERSION)
 
 PACKAGE=$LIBRARY_NAME
-AC_DEFINE_UNQUOTED(PACKAGE, "${PACKAGE}")
+AC_DEFINE_UNQUOTED( PACKAGE, "${PACKAGE}" )
+AC_DEFINE_UNQUOTED( DATE_TIME_INLINE,1 );
+
+AC_DEFINE( DATE_TIME_INLINE , 1, [ make boost date_time inline ])
+
+
+AH_TEMPLATE([CRAY_STACKSEG_END],
+            [Define to one of _getb67, GETB67, getb67
+             for Cray-2 and Cray-YMP systems.  This
+             function is required for alloca.c support
+             on those systems.])
+
 
 
 AC_SUBST(LIBRARY_NAME)

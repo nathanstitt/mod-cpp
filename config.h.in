@@ -65,3 +65,5 @@
 
 /* Version number of package */
 #undef VERSION
+
+#undef DATE_TIME_INLINE

@@ -32,9 +32,8 @@ namespace mod_cpp {
 		typedef storage_type::size_type size_type;
 
 
-		const_iterator find( const std::string& key ) const;
-
-		iterator find( const std::string& key );
+		virtual const_iterator find( const std::string& key ) const;
+		virtual iterator find( const std::string& key );
 
 		size_type size() const;
 
@@ -60,6 +59,7 @@ namespace mod_cpp {
 		virtual ~value_map();
 	protected:
 		virtual self* new_value_type();
+		values_proxy parent_;
 	private:
 		storage_type values_;
 		mutable boost::mutex mutex_;
