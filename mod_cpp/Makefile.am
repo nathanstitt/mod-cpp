@@ -9,6 +9,7 @@ functions.cc \
 parameter.cc \
 output_buffer.cc \
 request.cc \
+cookie.cc \
 page_snippet.cc \
 modules.cc \
 values_proxy.cc \
@@ -31,7 +32,7 @@ chunks_include.cc \
 user.cc \
 group.cc \
 user_groups.cc \
-permissions.cc
+permission.cc 
 
 libmod_cpp_la_LDFLAGS = -rdynamic -ltmplsql -lomnithread  -lstdc++ -lcppunit $(TMPLSQL_LIBS)
 

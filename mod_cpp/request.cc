@@ -22,6 +22,8 @@
 #include "mod_cpp/user_groups.h"
 #include "mod_cpp/user.h"
 #include "mod_cpp/group.h"
+#include "mod_cpp/permission.h"
+
 #include "tmplsql/lexical_cast.h"
 
 #define ENV_READ_LEN 1024
@@ -67,43 +69,26 @@ request::request( request_rec *r ) :
  	}
 
  	finish_query_args_decode( memory,key,env,&leftovers );
+	
+	users::user_proxy u = users::get_current_user( r_ );
 
 
-	users::group_proxy gp( users::group::find( 3 ) );
+	std::string group = value_map::get_string_value( this->values(),"env.group");
+	unsigned int gid = tmplsql::lexical_cast<unsigned int>( group );
+	if ( gid ) {
+		users::group_proxy gp( users::group::find( gid ) );
+		users::permission_proxy pp = users::permission::find( 3 );
+		if ( gp && pp ) {
 
-	users::user_proxy up;
-	if ( gp ) {
-
-
-
-		std::string login = value_map::get_string_value( this->values(),"env.newuser");
-		if ( ! login.empty() ){
-			up = users::user::create( login,"foo", gp  );
-			if ( up ) {
-				*this << "Created user!\n";
-			} else {
-				*this << "Failed User Creation!\n";
-			}
-		} else {
-			*this << "Didn't get new user's login\n";
+			*this << "Testing permission id 3 ( " << pp->name() << " ) for group " << gid << " ( " << gp->name() << " )\n";
+			*this << "Result is: " << pp->has( gp ) << "\n";
 		}
 	}
 
+
+
  
- 	if ( up ){
- 		*this << "Found user id " << up->id() << "\n";
-
-		std::list< users::group_proxy > gl = up->groups();
-
-		for ( std::list< users::group_proxy >::iterator it = gl.begin(); it != gl.end(); ++it ){
-			*this << "User belongs to group " << (*it)->name() << "\n";
-		}
-
- 	} else {
- 		*this << "Didn't find user id 1\n";
- 	}
-
-	users::group::dump_tree ( *this );
+	users::permission::dump_tree ( *this );
 
 
 }

@@ -15,10 +15,13 @@
 
 namespace mod_cpp {
 	namespace users {
+
 		class group;
 		class user;
+		class permission;
 		typedef boost::shared_ptr<group> group_proxy;
 		typedef boost::shared_ptr<user> user_proxy;
+		typedef boost::shared_ptr<permission> permission_proxy;
 		class user {
 		public:
 			typedef unsigned int id_t;

@@ -53,14 +53,14 @@ namespace utils {
 
 		bool is_parent(  self *parent ){
 			self *it = this;
-			for ( ; it != 0 || it == parent; it=it->parent_ ){ }
+			for ( ; it != parent && it != 0; it=it->parent_ ){ }
 			if ( 0 == it ){
 				return false;
 			} else {
 				return true;
 			}
 		}
-
+	
 		self* add_child( key_type key ){
 			boost::recursive_mutex::scoped_lock scoped_lock(mutex_);
 			typename storage_type::iterator it = children_.find( key );
@@ -91,7 +91,10 @@ namespace utils {
 		const_iterator end() const{
 			return children_.end();
 		};
-		
+		void set_value( key_type val ){
+			value_=val;
+		}
+
 		key_type value() const {
 			return value_;
 		}

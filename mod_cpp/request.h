@@ -12,8 +12,10 @@
 
 #include "mod_cpp/output_buffer.h"
 #include "mod_cpp/gnu.h"
+#include "mod_cpp/user.h"
 #include "mod_cpp/request_values.h"
 #include "mod_cpp/apache_interface.h"
+#include "mod_cpp/cookie.h"
 #include <boost/thread/recursive_mutex.hpp>
 
 namespace mod_cpp {
@@ -23,6 +25,7 @@ namespace mod_cpp {
 		
 	public:
 		friend int ::mod_cpp_call_handler( request_rec *r );
+
 
 		value_map::value_type values();
 

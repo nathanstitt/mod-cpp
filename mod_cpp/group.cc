@@ -64,7 +64,7 @@ void
 				tree_loc_t::iterator p_tloc = group_tree_loc.find( gid.get<0>() );
 				if ( p_tloc == group_tree_loc.end() ) {
 					group_tree_loc.insert( std::pair<group::id_t,utils::tree<group::id_t>* >(gid.get<0>(), &group_tree ) );
-					std::cout << "Inserted Root: " << gid.get<0>() << "\n";
+					group_tree.set_value( gid.get<0>() );
 					inserted = true;
 				}
 			}
@@ -74,7 +74,6 @@ void
 				if ( group_tree_loc.end() != p_tloc ){
 					utils::tree<group::id_t>* child=(*p_tloc).second->add_child( gid.get<0>() );
 					group_tree_loc.insert( std::pair<group::id_t,utils::tree<group::id_t>* >(gid.get<0>(), child) );
-					std::cout << "Inserted: " << gid.get<0>() << " -> " << gid.get<1>() << "\n";
 					inserted = true;
 				}
 			}
@@ -125,7 +124,7 @@ group::find( group::id_t id ) {
 }
 
 group_proxy
-group::create( std::string name,user_proxy admin, group_proxy parent ){
+group::create( const std::string &name, const user_proxy &admin, const group_proxy &parent ){
        	if ( ! admin || ! parent ) {
 		return group_proxy();
 	}
@@ -246,7 +245,7 @@ group::parent(){
 }
 
 bool
-group::set_parent( group_proxy parent ){
+group::set_parent( const group_proxy& parent ){
 	if ( this->valid() && location_ && parent && parent->location_ ){
 		tmplsql::handle h;
 		h->begin_trans();

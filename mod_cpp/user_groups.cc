@@ -38,8 +38,8 @@ void
 
 	for ( tmplsql::recordset< user::id_t,group::id_t>::iterator it = rs.begin(); rs.end() != it; ++it ){
 		std::cout << "Mapped user " <<  it.get<0>() << " to group " << it.get<1>() << std::endl;
-		group_map.insert( std::pair<group::id_t,user::id_t>( it.get<1>(),it.get<0>() ) );
-		user_map.insert( std::pair<user::id_t,group::id_t>( it.get<0>(),it.get<1>() ) );
+		group_map.insert( group_map_t::value_type( it.get<1>(),it.get<0>() ) );
+		user_map.insert( user_map_t::value_type( it.get<0>(),it.get<1>() ) );
 	}
 }
 
@@ -92,8 +92,8 @@ mod_cpp::users::add_user_to_group( const user_proxy& u , const group_proxy &g ){
 			boost::recursive_mutex::scoped_lock uscoped_lock( user_mutex_ );
 			boost::recursive_mutex::scoped_lock gscoped_lock( group_mutex_ );
 
-			group_map.insert( std::pair<group::id_t,user::id_t>( g->id(), u->id() ) );
-			user_map.insert( std::pair<user::id_t,group::id_t>( u->id(), g->id() ) );
+			group_map.insert( group_map_t::value_type( g->id(), u->id() ) );
+			user_map.insert( user_map_t::value_type( u->id(), g->id() ) );
 
 			return true;
 		} else {

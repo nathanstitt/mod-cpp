@@ -18,13 +18,12 @@ namespace mod_cpp {
 	namespace users {
 		extern void read_group_tree();
 		extern void reap_groups();
-
-
 		class group;
 		class user;
+		class permission;
 		typedef boost::shared_ptr<group> group_proxy;
 		typedef boost::shared_ptr<user> user_proxy;
-
+		typedef boost::shared_ptr<permission> permission_proxy;
 		class group {
 		public:
 			typedef unsigned int id_t;
@@ -41,12 +40,12 @@ namespace mod_cpp {
 			bool set_admin( const user_proxy &admin );
 
 			group_proxy parent();
-			bool set_parent( group_proxy parent );
+			bool set_parent( const group_proxy& parent );
 
 			std::list< user_proxy > users();
 
 			static group_proxy find( id_t id );
-			static group_proxy create( std::string name,user_proxy admin, group_proxy parent );
+			static group_proxy create( const std::string& name, const user_proxy &admin, const group_proxy& parent );
 			static void dump_tree( mod_cpp::request &r , utils::tree<group::id_t>* tr = 0 , int depth = 0 );
 			~group();
 		private:

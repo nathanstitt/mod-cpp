@@ -13,6 +13,7 @@
 #include <iostream>
 #include "tmplsql/rdms.h"
 
+#include "mod_cpp/permission.h"
 #include "mod_cpp/user_groups.h"
 #include "mod_cpp/group.h"
 
@@ -84,6 +85,9 @@ child_init(){
 
 		mod_cpp::users::read_group_tree();
 		mod_cpp::users::initialize_user_groups();
+
+		mod_cpp::users::read_perm_tree();
+		mod_cpp::users::initialize_group_perms();
 	}
 };
 
