@@ -6,6 +6,7 @@
  */
 
 #include "mod_cpp/chunks_endif.h"
+#include <iostream>
 
 using namespace mod_cpp::chunks;
 
@@ -17,6 +18,7 @@ endif::endif( unsigned int line_number, const iterator& end ) :
 	while ( --curpos !=  this->end() ) {
 		if ( (*curpos)->try_match( this ) ){
 			valid_ = true;
+			break;
 		}
 	}
 }

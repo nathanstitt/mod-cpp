@@ -35,8 +35,10 @@ namespace mod_cpp {
 		virtual iterator find( const std::string& key );
 
 		size_type size() const;
-
 		bool empty() const;
+
+		std::string get_single_value();
+		void set_single_value( const std::string& value );
 
 		iterator begin();
 		const_iterator begin() const;
@@ -44,22 +46,31 @@ namespace mod_cpp {
 		iterator end();
 		const_iterator end() const;
 		
-		void merge( const value_map &vm );
+		void merge( const value_type &vm, int depth = 0 );
 
-		iterator insert( const std::string &value );
+		void erase( const key_type &key );
+		void erase( const iterator &it );
+
+		iterator insert( const key_type &value );
 		iterator insert( const const_iterator &val );
 		iterator insert( const std::string &key, const value_type &proxy );
 		iterator insert( const std::string &key, const std::string &value );
+
+		static value_type get_value( const value_type &value, const std::string &name, const std::string &prepend = "");
+
+		static value_type insert_value( const value_type &value, const std::string &name, const std::string &prepend = "" );
 
 		value_map();
 		value_map( const self& vm );
 		virtual ~value_map();
 	protected:
-		virtual self* new_value_type();
+		virtual self* create_child();
 	private:
 		storage_type values_;
 		mutable boost::recursive_mutex mutex_;
 	};
+
+
 
 }
 

@@ -19,11 +19,11 @@ namespace mod_cpp {
 		class setvalues : public ::mod_cpp::chunks::base {
 
 		public:
-			setvalues( unsigned int line_number, const iterator& end, const value_map& vals );
+			setvalues( unsigned int line_number, const iterator& end, const values_proxy& vals );
 			virtual iterator output( request& stream );
 			virtual std::string identifier() const;
 		private:
-			value_map values_;
+			values_proxy values_;
 		};
 
 	}

@@ -7,7 +7,7 @@
 
 #include "mod_cpp/parse_html_snippet.h"
 #include "mod_cpp/chunks.h"
-
+#include <boost/lexical_cast.hpp>
 #include <boost/tokenizer.hpp>
 #include <iostream>
 #include <stdexcept>
@@ -15,7 +15,7 @@
 std::string
 strip_beg_end_spaces( const std::string& str );
 
-mod_cpp::value_map
+mod_cpp::values_proxy
 split_values( const std::string& str );
 
 mod_cpp::chunks::base*
@@ -23,6 +23,10 @@ get_command( const std::string &command, unsigned int line_number, const mod_cpp
 
 mod_cpp::chunks::base*
 get_if_stmt(  const std::string &command, unsigned int line_number, const mod_cpp::chunks::base::iterator& end );
+
+mod_cpp::chunks::base*
+get_loop_stmt(  const std::string &command, unsigned int line_number, const mod_cpp::chunks::base::iterator& end );
+
 
 bool
 mod_cpp::parse_html_snippet( std::ifstream& file, mod_cpp::chunks::base::storage_type &chunks ){
@@ -49,6 +53,9 @@ mod_cpp::parse_html_snippet( std::ifstream& file, mod_cpp::chunks::base::storage
 			memory.clear();
 			if ( file ) {
 				ch = file.get();
+				if ( '\n' == ch ){
+					++line_number;
+				}
 			}
 		}
 
@@ -68,6 +75,9 @@ mod_cpp::parse_html_snippet( std::ifstream& file, mod_cpp::chunks::base::storage
 			memory.clear();
 			if ( file ) {
 				ch = file.get();
+				if ( '\n' == ch ){
+					++line_number;
+				}
 			}
 		}
 		memory += ch;
@@ -99,22 +109,38 @@ mod_cpp::parse_html_snippet( std::ifstream& file, mod_cpp::chunks::base::storage
 mod_cpp::chunks::base*
 get_command( const std::string &command, unsigned int line_number, const mod_cpp::chunks::base::iterator& it_end ){
 	mod_cpp::chunks::base* ret_val = 0;	
+	std::string::size_type begin,end;
+	std::string command_type;
+	if ( command[0] == ' ' ){
+		begin = command.find_first_not_of(" ");
+	} else {
+		begin = 0;
+	}
 
-	std::string::size_type begin =  command.find_first_not_of(" ");
-	std::string::size_type end   =  command.find_first_of( ' ', begin )-1;
-	std::string command_type = command.substr( begin,end );
-	std::string remainder = strip_beg_end_spaces( command.substr( end+1,command.length()+1 )  );
+	for ( std::string::size_type i = begin ; i < command.size(); i++ ){
+		if ( ' ' != command[i] ){
+			command_type+=command[i];
+		} else {
+			end=i;
+			break;
+		}
+	}
 
-// 	std::string tmp = "|";
-// 	tmp += command_type;
-// 	tmp += "|";
-// 	tmp += command;
-// 	tmp += "|";
-// 	tmp += "|";
-// 	tmp += remainder;
-// 	tmp += "|";
-// 	return  new mod_cpp::chunks::text( line_number, it_end, tmp );
- 
+	std::string remainder;
+	if ( end < command.length() ){
+		remainder = strip_beg_end_spaces( command.substr( end+1,command.length()+1 )  );
+	}
+
+//  	std::string tmp = "|";
+//  	tmp += command_type;
+//  	tmp += "|";
+//  	tmp += command;
+//  	tmp += "|";
+//  	tmp += "|";
+//  	tmp += remainder;
+//  	tmp += "|";
+	//	return  new mod_cpp::chunks::text( line_number, it_end, tmp );
+
 	if ( "setvalues" == command_type ) {
 		ret_val = new mod_cpp::chunks::setvalues( line_number,  it_end, split_values( remainder  ) );
 	} else if ( "print" == command_type ) {
@@ -123,6 +149,13 @@ get_command( const std::string &command, unsigned int line_number, const mod_cpp
 		ret_val = get_if_stmt( remainder, line_number, it_end );
 	} else if ( "endif" == command_type ) {
 		ret_val = new mod_cpp::chunks::endif( line_number, it_end );
+	} else if ( "loop" == command_type ) {
+		ret_val = get_loop_stmt( remainder, line_number, it_end );
+	} else if ( "endloop" == command_type ) {
+		std::cout << "Found endloop" << std::endl;
+		ret_val = new mod_cpp::chunks::endif( line_number, it_end );
+	} else {
+		ret_val = new mod_cpp::chunks::text( line_number, it_end, "<b>[ unknown command ]</b>" );
 	}
 
 	return ret_val;
@@ -130,9 +163,9 @@ get_command( const std::string &command, unsigned int line_number, const mod_cpp
 
 
 
-mod_cpp::value_map
+mod_cpp::values_proxy
 split_values( const std::string& str ) {
-	mod_cpp::value_map vals;
+	mod_cpp::values_proxy vals( new mod_cpp::value_map );
 	boost::escaped_list_separator<char> pair_sep( '\\',  ',', '\"');
 	boost::tokenizer< boost::escaped_list_separator<char> > pairs_tok( str ,pair_sep );
 	boost::escaped_list_separator<char> key_val_sep( '\\',  '=', '\"');
@@ -145,7 +178,7 @@ split_values( const std::string& str ) {
 		}
 		++key_val;
 		if ( key_val_tok.end() != key_val ) {
-			vals.insert( key, *key_val );
+			vals->insert( key, *key_val );
 		}
 	}
 	return vals;
@@ -155,38 +188,91 @@ split_values( const std::string& str ) {
 std::string
 strip_beg_end_spaces( const std::string& str ){
 	std::string ret_val;
-	try {
-		ret_val = str.substr( str.find_first_not_of(" "), str.find_last_not_of(" ") );
-	}
-	catch ( std::logic_error ) {
-		ret_val = str;
+	if ( ! str.empty() ) {
+		std::string::size_type begin,end;
+		if ( str[0] == ' ' ){
+			begin = str.find_first_not_of(" ");
+		} else {
+			begin = 0;
+		}
+		if ( str[ str.size() -1 ] == ' ' ){
+			end = str.find_last_not_of(" ")+1;
+		} else {
+			end=str.size();
+		}
+
+		try {
+			ret_val = str.substr( begin,end );
+		}
+		catch ( std::logic_error ) {
+			ret_val = str;
+		}
 	}
 	return ret_val;
 }
 
 
-
 mod_cpp::chunks::base*
 get_if_stmt(  const std::string &str, unsigned int line_number, const mod_cpp::chunks::base::iterator& end ) {
 	mod_cpp::chunks::base* ret_val = 0;
-	boost::tokenizer<> tok(str);
-	boost::tokenizer<>::iterator word=tok.begin();
+
+	boost::escaped_list_separator<char> sep( '\\',  ' ', '\"');
+	boost::tokenizer<boost::escaped_list_separator<char> > tok(str,sep);
+	boost::tokenizer<boost::escaped_list_separator<char> >::iterator word=tok.begin();
+	if ( word == tok.end() ){
+		return 0;
+	}
 	std::string name = *word;
+	std::cerr << "Working on if stmt " << name << std::endl;
 	if ( tok.end() != ++word ) {
 		std::string command = *word;
 		if ( tok.end() != ++word ) {
 			std::string value = *word;
-
+			std::cerr << "Adding if stmt type " << command << " | " << value << std::endl;
 			if ( "eq" == command ){
 				ret_val = new mod_cpp::chunks::eq_ifstmt( line_number,end,name,value );
-			}//  else if ( "ne" == command ){
-// 				ret_val = new mod_cpp::chunks::ne_ifstmt( line_number,end,name,value );
-// 			} else if ( "gt" == command ){
-// 				ret_val = new mod_cpp::chunks::gt_ifstmt( line_number,end,name,value );
-// 			} else if ( "lt" == command ){
-// 				ret_val = new mod_cpp::chunks::lt_ifstmt( line_number,end,name,value );
-// 			}
+			}  else if ( "ne" == command ){
+ 				ret_val = new mod_cpp::chunks::ne_ifstmt( line_number,end,name,value );
+ 			} else if ( "gt" == command ){
+ 				ret_val = new mod_cpp::chunks::gt_ifstmt( line_number,end,name,value );
+ 			} else if ( "lt" == command ){
+ 				ret_val = new mod_cpp::chunks::lt_ifstmt( line_number,end,name,value );
+ 			}
 		}
 	}
 	return ret_val;	
+}
+
+
+mod_cpp::chunks::base*
+get_loop_stmt(  const std::string &command, unsigned int line_number, const mod_cpp::chunks::base::iterator& end ){
+	mod_cpp::chunks::base* ret_val = 0;
+	boost::escaped_list_separator<char> sep( '\\',  ' ', '\"');
+	boost::tokenizer<boost::escaped_list_separator<char> > tok(command,sep);
+	boost::escaped_list_separator<char> key_val_sep( '\\',  '=', '\"');
+	std::string name,value,limit;
+	boost::tokenizer<boost::escaped_list_separator<char> >::iterator word=tok.begin();
+	if ( tok.end() != word ) {
+		boost::tokenizer<boost::escaped_list_separator<char> > key_val_tok(*word,key_val_sep);
+		boost::tokenizer<boost::escaped_list_separator<char> >::iterator key_val_it = key_val_tok.begin();
+		if (  key_val_it != key_val_tok.end() ){
+			name=*key_val_it;
+		}
+		if (  ++key_val_it != key_val_tok.end() ){
+			value=*key_val_it;
+		}
+	}
+
+	if ( tok.end() != ++word ) {
+		boost::tokenizer<boost::escaped_list_separator<char> > key_val_tok(*word,key_val_sep);
+		boost::tokenizer<boost::escaped_list_separator<char> >::iterator key_val_it = key_val_tok.begin();
+		
+		if ( ( key_val_it != key_val_tok.end() ) && ( ++key_val_it != key_val_tok.end() ) ){
+			limit=*key_val_it;
+		}
+	}
+	if ( ! name.empty() && ! value.empty() ){
+		ret_val = new mod_cpp::chunks::loop( line_number,end,name,value, boost::lexical_cast<unsigned int>( limit ) );
+	}
+	return ret_val;
 }

@@ -19,8 +19,8 @@ namespace mod_cpp {
 		struct bad_dref {};
 
 		values_proxy();
-		explicit values_proxy( const values_proxy &vp );
-		explicit values_proxy( value_map *val );
+		values_proxy( const values_proxy &vp );
+		values_proxy( value_map *val );
 		values_proxy& operator=( const values_proxy& vp );
 		void set( value_map *val );
 		value_map& operator*() const throw(bad_dref);

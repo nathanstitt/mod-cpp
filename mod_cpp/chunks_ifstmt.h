@@ -21,9 +21,9 @@ namespace mod_cpp {
 		class ifstmt : public base {
 
 		public:
-			ifstmt( unsigned int line_number, const iterator& end, const std::string& name, const std::string& value );
+			ifstmt( unsigned int line_number, const iterator& end, const std::string& name );
 
-			virtual bool try_match( endif *chunk );
+			virtual bool try_match( base *chunk );
 
 			virtual iterator output( request& stream ) = 0;
 
@@ -31,7 +31,7 @@ namespace mod_cpp {
 
 		protected:
 			std::string name_;
-			std::string value_;
+
 			endif *match_;
 		};
 

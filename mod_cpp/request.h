@@ -13,9 +13,8 @@
 #include "mod_cpp/output_buffer.h"
 #include "mod_cpp/gnu.h"
 #include "mod_cpp/request_values.h"
-
 #include "mod_cpp/apache_interface.h"
-
+#include <boost/thread/recursive_mutex.hpp>
 
 namespace mod_cpp {
 	class parameter;
@@ -39,6 +38,7 @@ namespace mod_cpp {
 
 		bool is_buffered();
 
+
 		std::string domain();
 	private:
 		request(  request_rec *r );
@@ -52,7 +52,8 @@ namespace mod_cpp {
 		request_rec *r_;
 
 		bool truncated_;
-
+		mutable boost::recursive_mutex mutex_;
+		gnu::hash_map<int,int,gnu::hash<int> > numeric_vals_;
 	
 
 	};

@@ -8,7 +8,7 @@
 #include "functions.h"
 #include <unistd.h>
 #include "config.h"
-#include "boost/lexical_cast.hpp"
+#include <boost/lexical_cast.hpp>
 #include <iostream>
 
 static std::string tmpl_dir_;

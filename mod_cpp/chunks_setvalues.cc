@@ -12,7 +12,7 @@
 using namespace mod_cpp::chunks;
 
 
-setvalues::setvalues( unsigned int line_number, const iterator& end, const value_map& vals ) :
+setvalues::setvalues( unsigned int line_number, const iterator& end, const values_proxy& vals ) :
 	base( line_number,end ),
 	values_( vals )
 {

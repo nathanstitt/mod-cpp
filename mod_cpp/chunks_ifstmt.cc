@@ -7,13 +7,13 @@
 
 
 #include "mod_cpp/chunks_ifstmt.h"
+#include <iostream>
 
 using namespace mod_cpp::chunks;
 
-ifstmt::ifstmt( unsigned int line_number, const iterator& end, const std::string& name, const std::string& value ) :
+ifstmt::ifstmt( unsigned int line_number, const iterator& end, const std::string& name ) :
 	base( line_number, end ),
 	name_( name ),
-	value_( value ),
 	match_( 0 )
 {
 
@@ -21,9 +21,10 @@ ifstmt::ifstmt( unsigned int line_number, const iterator& end, const std::string
 
 			
 bool
-ifstmt::try_match( endif *chunk ) {
-	if ( ! match_ ){
-		match_ = chunk;
+ifstmt::try_match( base *chunk ) {
+	endif* ch = dynamic_cast<endif*>(chunk);
+	if ( ch && ! match_ ){
+		match_ = ch;
 		return true;
 	}
 	return false;

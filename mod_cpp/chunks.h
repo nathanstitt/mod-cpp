@@ -8,11 +8,20 @@
 
 // convience header to pull all known chunk classes in
 
+#ifndef _MOD_CPP_CHUNKS_H_
+#define _MOD_CPP_CHUNKS_H_
+
 #include "mod_cpp/chunks_base.h"
 #include "mod_cpp/chunks_endif.h"
 #include "mod_cpp/chunks_eq_ifstmt.h"
 #include "mod_cpp/chunks_ifstmt.h"
 #include "mod_cpp/chunks_ne_ifstmt.h"
+#include "mod_cpp/chunks_gt_ifstmt.h"
+#include "mod_cpp/chunks_lt_ifstmt.h"
 #include "mod_cpp/chunks_print.h"
 #include "mod_cpp/chunks_setvalues.h"
 #include "mod_cpp/chunks_text.h"
+#include "mod_cpp/chunks_loop.h"
+#include "mod_cpp/chunks_endloop.h"
+
+#endif // _MOD_CPP_CHUNKS_H_

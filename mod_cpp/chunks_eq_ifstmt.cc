@@ -8,12 +8,12 @@
 
 #include "chunks_eq_ifstmt.h"
 
+
 using namespace  mod_cpp::chunks;
 
-
-
 eq_ifstmt::eq_ifstmt( unsigned int line_number, const iterator& end, const std::string& name, const std::string& value  ) :
-	ifstmt( line_number,  end, name, value )
+	ifstmt( line_number,  end, name ),
+	value_( value )
 {
 
 }
@@ -22,14 +22,18 @@ eq_ifstmt::eq_ifstmt( unsigned int line_number, const iterator& end, const std::
 eq_ifstmt::iterator
 eq_ifstmt::output( request& stream ) {
 	request_values &vars = stream.values();
-	value_map::const_iterator it = vars.find( name_ );
+
 	iterator ret_val = this->self();
 	if ( this->is_valid() ) {
+		value_map::const_iterator it = vars.find( name_ );
+
 		if ( it != vars.end() ){
+
 			if ( ( ! (*it).second ) || ( (*it).second->find( value_ ) == (*it).second->end() ) ) {
 				ret_val = match_->self();
 			}
 		} else {
+
 			ret_val = match_->self();
 		}
 	}

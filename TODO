@@ -14,8 +14,8 @@
       </form>
       <? exec snippet_test boo=asds,$fa=2 ?>
       <ul>
-	<? loop user_list limit 10 ?>
-	    <li><? print user_list.login ?>
+	<? loop as=user_list limit 10 ?>
+	    <li><? print as.login ?>
 	<? endloop ?>
 <? endif ?>
 </body>
