@@ -20,7 +20,7 @@ namespace mod_cpp {
 	class page_snippet : public value_map {
 
 	public:
-		static values_proxy root();
+		static values_proxy& root();
 
 		virtual bool good();
 	

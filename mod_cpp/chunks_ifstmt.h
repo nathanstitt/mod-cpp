@@ -25,7 +25,9 @@ namespace mod_cpp {
 
 			virtual bool try_match( endif *chunk );
 
-			virtual bool is_valid();
+			virtual iterator output( request& stream ) = 0;
+
+			virtual bool is_valid() const;
 
 		protected:
 			std::string name_;

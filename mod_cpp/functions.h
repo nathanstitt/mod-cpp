@@ -19,7 +19,7 @@ extern "C" {
 
 namespace mod_cpp {
 	extern std::string& tmpl_dir();
-	extern time_t tmpl_cache_time();
+	extern time_t tmpl_cache_seconds();
 }
 
 #endif // _FUNCTIONS_H_

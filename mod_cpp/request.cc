@@ -40,7 +40,7 @@ request::request( request_rec *r ) :
 	//	ap_set_content_type( r_ , "text/html" );
 
 	this->rdbuf( &output_buffer_ );
-
+	std::cerr << "begin new request" << std::endl;
 	char *leftovers = 0;
 
 	std::string key,memory;

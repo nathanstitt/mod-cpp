@@ -22,7 +22,7 @@ base::base( unsigned int line_number, const iterator& end ) :
 }
 
 unsigned int
-base::line_number(){
+base::line_number() const {
 	return line_number_;
 }
 
@@ -40,13 +40,18 @@ base::self(){
 	return self_;
 }
 
+base::iterator
+base::end(){
+	return end_;
+}
+
 bool
 base::try_match( base *chunk ){
 	return false;
 }
 
 bool
-base::is_valid(){
+base::is_valid() const {
 	return true;
 }
 

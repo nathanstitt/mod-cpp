@@ -25,23 +25,23 @@ namespace mod_cpp {
 
 			base( unsigned int line_number, const iterator& end );
 
-			unsigned int line_number();
+			unsigned int line_number() const;
 
-			bool set_location( const iterator& self );
+			virtual bool set_location( const iterator& self );
 
 			virtual bool try_match( base *chunk );
 
-			virtual bool is_valid();
+			virtual bool is_valid() const;
 
 			virtual iterator output( request& stream ) = 0;
+			virtual std::string identifier() const = 0;
 
 			iterator self();
-
+			iterator end();
 			virtual ~base();
-		protected:
+		private:
 			iterator self_;
 			iterator end_;
-		private:
 			unsigned int line_number_;
 		};
 	}

@@ -23,7 +23,7 @@ print::print( unsigned int line_number, const iterator& end, const std::string& 
 print::iterator
 print::output( request& stream  ){
 
-	request_values vars = stream.values();
+	request_values &vars = stream.values();
 
 	value_map::const_iterator it = vars.find( name_ );
 
@@ -41,11 +41,15 @@ print::output( request& stream  ){
 	} else {
 		stream << "<b> [ key not found ] </b>";
 	}
-	iterator temp = self_;
+	iterator temp = this->self();
 	return  ++temp;
 }
 
 
-print::~print(){
-
+std::string
+print::identifier() const {
+	std::string ret_val = "print ";
+	ret_val += name_;
+	return ret_val;	
 }
+

@@ -12,7 +12,7 @@ using namespace mod_cpp;
 
 static values_proxy root_;
 
-values_proxy
+values_proxy&
 page_snippet::root() {
 	return root_;
 }

@@ -15,8 +15,7 @@
 #include "omnithread.h"
 
 #include "mod_cpp/values_proxy.h"
-
-#include <boost/thread/mutex.hpp>
+#include <boost/thread/recursive_mutex.hpp>
 
 
 namespace mod_cpp {
@@ -59,7 +58,7 @@ namespace mod_cpp {
 		virtual self* new_value_type();
 	private:
 		storage_type values_;
-		mutable boost::mutex mutex_;
+		mutable boost::recursive_mutex mutex_;
 	};
 
 }

@@ -23,11 +23,11 @@ text::text( unsigned int line_number, const iterator& end, const std::string& te
 text::iterator
 text::output( request& stream ){
 	stream << text_;
-	iterator temp = self_;
+	iterator temp = this->self();
 	return  ++temp;
 }
 
-
-text::~text(){
-
+std::string
+text::identifier() const {
+	return "text";
 }

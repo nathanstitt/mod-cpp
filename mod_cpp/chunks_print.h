@@ -21,7 +21,7 @@ namespace mod_cpp {
 		public:
 			print( unsigned int line_number, const iterator& end, const std::string& name );
 			virtual iterator output( request& stream );
-			virtual ~print();
+			virtual std::string identifier() const;
 		private:
 			std::string name_;
 		};

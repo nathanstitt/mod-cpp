@@ -20,7 +20,8 @@ namespace mod_cpp {
 		public:
 			text( unsigned int line_number, const iterator& end, const std::string& text );
 			virtual iterator output( request& stream );
-			virtual ~text();
+			virtual std::string identifier() const;
+
 		private:
 			std::string text_;
 		};

@@ -12,6 +12,7 @@
 #include "mod_cpp/page_snippet.h"
 #include "mod_cpp/snippet_args.h"
 #include "mod_cpp/chunks_base.h"
+#include <boost/thread/recursive_mutex.hpp>
 
 namespace mod_cpp {
 
@@ -33,10 +34,12 @@ namespace mod_cpp {
 		void virtual output_yourself( request& req );
 
 		snippet_args &args();
+		virtual ~html_snippet();
 	private:
 		std::string location_;
 		time_t last_read_time_;
-		mutable boost::mutex mutex_;
+
+		mutable boost::recursive_mutex mutex_;
 		bool good_;
 		chunks::base::storage_type chunks_;
 		snippet_args args_;

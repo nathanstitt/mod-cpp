@@ -20,7 +20,7 @@ namespace mod_cpp {
 
 		public:
 			ne_ifstmt( unsigned int line_number, const iterator& end, const std::string& name, const std::string& value );
-
+			virtual std::string identifier() const;
 			virtual iterator output( request& stream , value_map &vars );
 
 		};

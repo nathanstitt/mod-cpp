@@ -18,20 +18,20 @@ value_map::find( const std::string& key ) const {
 
 value_map::iterator
 value_map::find( const std::string& key ){
-	boost::mutex::scoped_lock scoped_lock(mutex_);
+	boost::recursive_mutex::scoped_lock scoped_lock(mutex_);
 	return iterator( values_.find( key ) );
 }
 
 
 value_map::size_type
 value_map::size() const {
-	boost::mutex::scoped_lock scoped_lock(mutex_);
+	boost::recursive_mutex::scoped_lock scoped_lock(mutex_);
 	return values_.size();
 }
 
 bool
 value_map::empty() const {
-	boost::mutex::scoped_lock scoped_lock(mutex_);
+	boost::recursive_mutex::scoped_lock scoped_lock(mutex_);
 	return values_.empty();
 }
 
@@ -57,7 +57,7 @@ value_map::end() const {
 
 void
 value_map::merge( const value_map &vm ){
-	boost::mutex::scoped_lock scoped_lock(mutex_);
+	boost::recursive_mutex::scoped_lock scoped_lock(mutex_);
 	for ( const_iterator it = vm.begin(); vm.end() != it; ++it ){
 		iterator found = values_.find( (*it).first );
 		if ( this->end() == found ){
@@ -77,8 +77,7 @@ value_map::insert( const std::string &value ){
 
 value_map::iterator
 value_map::insert( const const_iterator &val ){
-	boost::mutex::scoped_lock scoped_lock(mutex_);
-
+	boost::recursive_mutex::scoped_lock scoped_lock(mutex_);
 	storage_type::iterator it = this->end();
 
 	if ( val != values_.end() ) {
@@ -98,7 +97,7 @@ value_map::insert( const const_iterator &val ){
 
 value_map::iterator
 value_map::insert( const std::string &key, const value_map::value_type &proxy ){
-	boost::mutex::scoped_lock scoped_lock(mutex_);
+	boost::recursive_mutex::scoped_lock scoped_lock(mutex_);
 	storage_type::iterator it = values_.find( key );
 	if ( it != values_.end() ) {
 		(*it).second = proxy;
@@ -111,7 +110,7 @@ value_map::insert( const std::string &key, const value_map::value_type &proxy ){
 
 value_map::iterator
 value_map::insert( const std::string &key, const std::string &value ) {
-	boost::mutex::scoped_lock scoped_lock(mutex_);
+	boost::recursive_mutex::scoped_lock scoped_lock(mutex_);
 	storage_type::iterator it = values_.find( key );
 	if ( it != values_.end() ){
 		if ( ! (*it).second ) {

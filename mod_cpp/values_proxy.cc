@@ -12,7 +12,7 @@ using namespace mod_cpp;
 
 values_proxy::values_proxy() :
 	ptr_( 0 ),
-	mutex_( new boost::mutex ),
+	mutex_( new boost::recursive_mutex ),
 	count_( new unsigned int(1) )
 {
 
@@ -21,7 +21,7 @@ values_proxy::values_proxy() :
 
 values_proxy::values_proxy( value_map *val ) :
 	ptr_( val ),
-	mutex_( new boost::mutex ),
+	mutex_( new boost::recursive_mutex ),
 	count_( new unsigned int(1) )
 {
 
@@ -32,22 +32,30 @@ values_proxy::values_proxy(const values_proxy& vp ) :
 	mutex_( vp.mutex_ ),
 	count_( vp.count_ )
 {
-	boost::mutex::scoped_lock scoped_lock( *mutex_ );
+	boost::recursive_mutex::scoped_lock scoped_lock( *mutex_);
 	++*count_;
 }
 
 values_proxy&
 values_proxy::operator=( const values_proxy& vp ) {
-	if ( this != &vp ) {
-		boost::mutex::scoped_lock scoped_lock( *mutex_ );
-		if ( 0 == --*count_ ) {
-			this->zero_count();
+	bool del = false;
+	{
+		boost::recursive_mutex::scoped_lock scoped_lock( *mutex_ );
+		if ( this != &vp ) {
+			if ( 0 == --*count_ ) {
+				del = true;
+				delete count_;
+				count_ = vp.count_;
+				delete ptr_;
+				ptr_ = vp.ptr_;
+			}
+			++*count_;
 		}
-		ptr_ = vp.ptr_;
-		count_ = vp.count_;
+	}
+	if ( del ) {
+		delete mutex_;
 		mutex_ = vp.mutex_;
-		++*count_;
-        }
+	}
         return *this;
 }
 
@@ -55,7 +63,7 @@ void
 values_proxy::set( value_map *val ){
 	bool del = false;
 	{
-		boost::mutex::scoped_lock scoped_lock( *mutex_ );
+		boost::recursive_mutex::scoped_lock scoped_lock( *mutex_);
 		if ( ptr_ && ( 0 == --(*count_) ) ) {
 			del = true;
 		}
@@ -64,7 +72,7 @@ values_proxy::set( value_map *val ){
 		this->zero_count();
 	}
 	count_ =  new unsigned int(1);
-	mutex_ =  new boost::mutex;
+	mutex_ =  new boost::recursive_mutex;
 	ptr_ = val;
 }
 
@@ -96,7 +104,7 @@ values_proxy::zero_count(){
 values_proxy::~values_proxy() {
 	bool del = false;
 	{
-		boost::mutex::scoped_lock scoped_lock( *mutex_ );
+		boost::recursive_mutex::scoped_lock scoped_lock( *mutex_);
 		if ( ptr_ && ( 0 == --(*count_) ) ) {
 			del = true;
 		}

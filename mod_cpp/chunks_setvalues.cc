@@ -24,12 +24,11 @@ setvalues::iterator
 setvalues::output( request& stream ){
 	request_values &vars = stream.values();
 	vars.merge( values_ );
-	
-	iterator temp = self_;
+	iterator temp = this->self();
 	return  ++temp;
 }
 
-
-setvalues::~setvalues(){
-
+std::string
+setvalues::identifier() const {
+	return "setvalues";
 }

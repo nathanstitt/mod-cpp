@@ -10,25 +10,20 @@
 #define _MOD_CPP_CHUNKS_ENDIF_H_
 
 #include "mod_cpp/chunks_base.h"
-#include "mod_cpp/chunks_endif.h"
-
 
 namespace mod_cpp {
 
 	namespace chunks {
 
 		class endif : public base {
-
 		public:
 			endif( unsigned int line_number, const iterator& end );
-
-			virtual iterator output( request& stream , value_map &vars );
-
-			virtual ~endif();
+			virtual iterator output( request& stream );
+			virtual bool is_valid() const;
+			virtual std::string identifier() const;
 		private:
 			bool valid_;
 		};
-
 	}
 }
 

@@ -22,7 +22,7 @@ chunks_print.cc \
 chunks_ifstmt.cc \
 chunks_eq_ifstmt.cc \
 chunks_ne_ifstmt.cc \
-chunks_exec.cc
+chunks_endif.cc
 
 libmod_cpp_la_LDFLAGS = -rdynamic -ltmplsql -lomnithread  -lstdc++ -lcppunit
 

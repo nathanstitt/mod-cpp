@@ -13,7 +13,7 @@
 
 namespace mod_cpp {
 	
-	extern chunks::base::storage_type parse_html_snippet( std::ifstream& file );
+	extern bool parse_html_snippet( std::ifstream& file, mod_cpp::chunks::base::storage_type &chunks );
 
 
 

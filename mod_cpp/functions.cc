@@ -36,7 +36,7 @@ bool
 set_tmpl_cache_minutes( const char* minutes ) {
 	bool ret_val = true;
 	try {
-		tmpl_cache_time_ = boost::lexical_cast<time_t>(minutes);
+		tmpl_cache_time_ = boost::lexical_cast<time_t>(minutes) * 60;
 	}
 	catch( boost::bad_lexical_cast &) {
 		ret_val = false;
@@ -45,6 +45,6 @@ set_tmpl_cache_minutes( const char* minutes ) {
 }
 
 time_t
-mod_cpp::tmpl_cache_time(){
+mod_cpp::tmpl_cache_seconds(){
 	return tmpl_cache_time_;
 }

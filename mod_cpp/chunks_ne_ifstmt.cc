@@ -20,20 +20,16 @@ ne_ifstmt::ne_ifstmt( unsigned int line_number, const iterator& end, const std::
 
 ne_ifstmt::iterator
 ne_ifstmt::output( request& stream , value_map &vars ){
-
-// 	values::const_iterator it = vars.find( name_ );
-
-// 	if ( it != vars.end() ){
-// 		if ( ! (*it).second->find( value_ ) ) {
-// 			return self_++;
-// 		}
-// 	} else {
-// 		values vals = stream.get_value( name_ );
-// 		if ( vals && vals->size() && ( ! vals->has_value( value_ ) ) ) {
-// 			return self_++;
-// 		}
-// 	}
 	return ++(match_->self());
 
 }
 
+
+
+std::string
+ne_ifstmt::identifier() const {
+	std::string ret_val = name_;
+	ret_val += " eq ";
+	ret_val += value_;
+	return ret_val;	
+}

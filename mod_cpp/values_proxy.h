@@ -8,7 +8,7 @@
 #ifndef _MOD_CPP_VALUES_PROXY_H_
 #define _MOD_CPP_VALUES_PROXY_H_
 
-#include <boost/thread/mutex.hpp>
+#include <boost/thread/recursive_mutex.hpp>
 
 namespace mod_cpp {
 	class value_map;
@@ -19,8 +19,8 @@ namespace mod_cpp {
 		struct bad_dref {};
 
 		values_proxy();
-		values_proxy( const values_proxy &vp );
-		values_proxy( value_map *val );
+		explicit values_proxy( const values_proxy &vp );
+		explicit values_proxy( value_map *val );
 		values_proxy& operator=( const values_proxy& vp );
 		void set( value_map *val );
 		value_map& operator*() const throw(bad_dref);
@@ -31,7 +31,7 @@ namespace mod_cpp {
 		operator bool() const;	
 	private:
 		value_map *ptr_;
-		mutable boost::mutex *mutex_;
+		mutable boost::recursive_mutex *mutex_;
 		unsigned int *count_;
 	};
 }

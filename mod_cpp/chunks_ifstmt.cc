@@ -30,7 +30,7 @@ ifstmt::try_match( endif *chunk ) {
 }
 
 bool
-ifstmt::is_valid(){
+ifstmt::is_valid() const {
 	return match_;
 }
 

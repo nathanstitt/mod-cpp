@@ -20,23 +20,29 @@ eq_ifstmt::eq_ifstmt( unsigned int line_number, const iterator& end, const std::
 
 
 eq_ifstmt::iterator
-eq_ifstmt::output( request& stream , value_map &vars ){
-
+eq_ifstmt::output( request& stream ) {
+	request_values &vars = stream.values();
 	value_map::const_iterator it = vars.find( name_ );
-
-	if ( it != vars.end() ){
-		if ( (*it).second && (*it).second->find( value_ ) != (*it).second->end() ) {
-			return self_++;
+	iterator ret_val = this->self();
+	if ( this->is_valid() ) {
+		if ( it != vars.end() ){
+			if ( ( ! (*it).second ) || ( (*it).second->find( value_ ) == (*it).second->end() ) ) {
+				ret_val = match_->self();
+			}
+		} else {
+			ret_val = match_->self();
 		}
-	} else {
-		value_map vals = stream.values();
-// 		if ( (*values).second && (*it).second->find( value_ ) != (*it).second->end() ) {
-
-// 		}
-// 		if ( vals && vals->size() && ( ! vals->has_value( value_ ) ) ) {
-// 			return self_++;
-// 		}
 	}
-	return ++(match_->self());
+	return ++ret_val;
+}
 
+
+
+
+std::string
+eq_ifstmt::identifier() const{
+	std::string ret_val = name_;
+	ret_val += " eq ";
+	ret_val += value_;
+	return ret_val;	
 }
