@@ -16,6 +16,10 @@
 #include "config.h"
 
 #include "mod_cpp/html.h"
+#include "mod_cpp/value_map.h"
+
+#include "mod_cpp/decode_query_args.h"
+
 
 #define ENV_READ_LEN 1024
 
@@ -26,7 +30,7 @@ request::request( request_rec *r ) :
 	// seems silly/dangerous to to do this, as output_buffer 
 	// isn't defined yet, but is needed to keep gcc 3.x happy
 	std::ostream( &output_buffer_ ),
-	values_( new request_values( ( M_GET == r_->method_number ) ) ),
+	values_( M_GET == r->method_number ),
 	output_buffer_( r ),
 	r_(r)
 	//	,user_cookie_( user_cookie::instance() )
@@ -36,91 +40,25 @@ request::request( request_rec *r ) :
 	//	ap_set_content_type( r_ , "text/html" );
 
 	this->rdbuf( &output_buffer_ );
-
-
-	std::string cur_env;
-
+	char *leftovers = 0;
+	std::string key,memory;
 	int len_read=0;
 	ap_setup_client_block(r_, REQUEST_CHUNKED_ERROR);
-
-	values_proxy cur_value;
-
+	
 	if( ( r_->method_number == M_POST ) || ( r_->method_number == M_PUT ) ) {
 		char buf[ENV_READ_LEN];
 		while( (len_read =  ap_get_client_block(r_, buf, sizeof(buf)-1) ) > 0) {
 			buf[len_read]='\0';
-			this->decode( buf, cur_value, cur_env );
+			decode_query_args( buf,memory,key,values_,&leftovers );
 		}
 	} else {
 		if (r_->args)
-			this->decode( r_->args, cur_value, cur_env );
+			decode_query_args( r_->args, memory,key,values_,&leftovers );
 	}
+
+	finish_query_args_decode( memory,key,values_,&leftovers );
 }
 
-
-
-void
-request::decode( char *ch, values_proxy &cur_value, std::string& current ){
-
-	// basic steps in alogorith taken from: http://www.papillion.ne.us/~sthomas/cgi_in_c.html
-	// I like this better than the examples given on chapter 11 of the Eagle book, as using that method
-	// requires parsing the string more than once.
-	size_t ch_len = strlen(ch);
-
-	for (size_t i = 0 ; i < ch_len; i++ ){
-
- 		switch ( ch[i] ) {
-
-
-  			/* have we reached the end of the curent name? */
-  		case '=':
-  			if ( ! current.empty() ) {
- 				values::iterator it = values_.find(current);
-				if ( values_.end() == it ) {
-					it = values_.insert(current);
-				}
-				cur_value = (*it).second;
-				current = "";
- 			}
- 			break;
-
-  			/* have we reached the end of the value, and are switching to a new name? */
-  		case '&':
-  			if ( ! current.empty() ) {
-				cur_value->insert( current);
-  				current = "";
-  			}
-  			break;
-  			/* Convert all + chars to space chars */
-  		case '+':
-  			current += " ";
- 			break;
-
-  			/* Convert all %xy hex codes into ASCII chars */
-  		case '%':
-			if ( i < ch_len+2 ) {
- 				char hexstr[2];
- 				i++;
- 				hexstr[0] = ch[i];
- 				i++;
- 				hexstr[1] = ch[i];
-
- 				/* Convert the hex to ASCII */
- 				current += static_cast<char>( strtol(hexstr, NULL, 16) );
- 			}
-  			break;
-
-  			/* Make an exact copy of anything else */
-  		default:
-  			current +=  ch[i];
-  			break;
-  		}
- 	}
-	if ( ! current.empty() ) {
-		cur_value->insert( current);
-		current = "";
-	}
-}
 
 
 void
@@ -144,10 +82,10 @@ request::domain(){
 }
 
 
-values
+request_values
 request::get_value( const std::string& key ){
 	// FIXME -  do something here 
-	return values_;
+	return request_values( true ) ;//values_;
 }
 
 unsigned int
@@ -166,19 +104,26 @@ request::~request(){
 void
 request::dump(){
 	ap_set_content_type(r_, "text/html");
+
 	*this << strong()  << PACKAGE << " " << VERSION << end_strong << "\n"
 	      << br << "\n"
 	      << "Recieved: " <<  values_.size() << "  elements\n" << br 
 	      << "<ol>\n";
 
-	for ( values::const_iterator it = values_.begin(); it != values_.end(); it++ ) {
-		*this << "    <li>" << (*it).first << " - " << (*it).second->size() << " values\n";
-		*this << "    <ol>\n";
-		for ( values::const_iterator val = (*it).second->begin(); val != (*it).second->end(); val++ ){
-			*this << "        <li>" << (*val).first << "\n";
+	for ( value_map::const_iterator it = values_.begin(); it != values_.end(); it++ ) {
+ 		*this << "    <li>" << (*it).first << " - ";
+		if ( (*it).second ) {
+			*this << (*it).second->size() << " values</li>\n";
+			*this << "        <ul>\n";
+			for ( value_map::const_iterator val = (*it).second->begin(); val != (*it).second->end(); val++ ){
+				*this << "        <li>" << (*val).first << "</li>\n";
+			}
+			*this << "        </ul>\n";
+		} else {
+			*this << "0" << " values\n";
 		}
-		*this << "    </ol>\n";
-	}
+ 		*this << "    </ol>\n";
+ 	}
 	*this << "</ol>\n";
 }
 

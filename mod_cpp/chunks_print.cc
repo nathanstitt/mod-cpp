@@ -21,9 +21,9 @@ print::print( unsigned int line_number, const iterator& end, const std::string& 
 
 
 print::iterator
-print::output( request& stream, values &vars ){
+print::output( request& stream, value_map &vars ){
 
-	values::const_iterator it = vars.find( name_ );
+	value_map::const_iterator it = vars.find( name_ );
 
 	if ( it != vars.end() ){
 		stream <<  (*it).first;

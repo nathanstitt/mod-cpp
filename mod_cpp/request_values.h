@@ -9,11 +9,11 @@
 #ifndef _MOD_CPP_REQUEST_VALUES_H_
 #define _MOD_CPP_REQUEST_VALUES_H_
 
-#include "mod_cpp/values.h"
+#include "mod_cpp/value_map.h"
 
 
 namespace mod_cpp {
-	class request_values : public values {
+	class request_values : public value_map {
 
 	public:
 		request_values( bool is_get = true );

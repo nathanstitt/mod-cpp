@@ -12,7 +12,7 @@
 using namespace mod_cpp::chunks;
 
 
-setvalues::setvalues( unsigned int line_number, const iterator& end, const values& vals ) :
+setvalues::setvalues( unsigned int line_number, const iterator& end, const value_map& vals ) :
 	base( line_number,end ),
 	values_( vals )
 {
@@ -21,7 +21,7 @@ setvalues::setvalues( unsigned int line_number, const iterator& end, const value
 
 
 setvalues::iterator
-setvalues::output( request& stream, values &vals ){
+setvalues::output( request& stream, value_map &vals ){
 	//	values_.merge( vals );
 	return self_++;
 }

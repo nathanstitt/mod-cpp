@@ -7,55 +7,64 @@
 
 
 
-#ifndef _MOD_CPP_VALUES_H_
-#define _MOD_CPP_VALUES_H_
+#ifndef _MOD_CPP_VALUE_MAP_H_
+#define _MOD_CPP_VALUE_MAP_H_
 
 #include "mod_cpp/gnu.h"
-#include "mod_cpp/values_proxy.h"
 #include <string>
 #include "omnithread.h"
 
+#include "mod_cpp/values_proxy.h"
+
+#include <boost/thread/mutex.hpp>
+
+
 namespace mod_cpp {
 
-	class values {
+	class value_map {
 	public:
 		typedef std::string key_type;
 		typedef values_proxy value_type;
+		typedef value_map self;
 		typedef gnu::hash_map< key_type, value_type, str_hash > storage_type;
  		typedef storage_type::iterator iterator;
 		typedef storage_type::const_iterator const_iterator;
 		typedef storage_type::size_type size_type;
 
-		static value_type root();
 
 		const_iterator find( const std::string& key ) const;
 
 		iterator find( const std::string& key );
 
 		size_type size() const;
+
 		bool empty() const;
 
 		iterator begin();
+
 		const_iterator begin() const;
 
 		iterator end();
 		const_iterator end() const;
 		
 		iterator insert( const std::string &value );
-		iterator insert( const std::string &key, const value_type &proxy );
-		iterator insert( const std::string &key, const std::string &value );
-		values();
-		values( const values& );
 
-		virtual ~values();
+		iterator insert( const std::string &key, const value_type &proxy );
+
+		iterator insert( const std::string &key, const std::string &value );
+
+		value_map();
+
+		value_map( const self& );
+
+		virtual ~value_map();
 	protected:
-		virtual values* new_value_type();
+		virtual self* new_value_type();
 	private:
-		
 		storage_type values_;
-		mutable omni_mutex mutex_;
+		mutable boost::mutex mutex_;
 	};
 
 }
 
-#endif // _MOD_CPP_VALUES_H_
+#endif // _MOD_CPP_VALUE_MAP_H_

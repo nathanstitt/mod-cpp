@@ -15,7 +15,7 @@
 #include "mod_cpp/request_values.h"
 
 #include "mod_cpp/apache_interface.h"
-#include "mod_cpp/values.h"
+
 
 namespace mod_cpp {
 	class parameter;
@@ -39,16 +39,15 @@ namespace mod_cpp {
 
 		bool is_buffered();
 
-		::mod_cpp::values get_value( const std::string& key );
+		request_values get_value( const std::string& key );
 
 		std::string domain();
 	private:
 		request(  request_rec *r );
-
+		
 		~request();
 
 		request_values values_;
-
 
 		output_buffer output_buffer_;
 
@@ -56,7 +55,7 @@ namespace mod_cpp {
 
 		bool truncated_;
 
-		void decode(  char *ch, values_proxy &vals, std::string& current );
+	
 
 	};
 }

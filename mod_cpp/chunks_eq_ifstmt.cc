@@ -20,16 +20,16 @@ eq_ifstmt::eq_ifstmt( unsigned int line_number, const iterator& end, const std::
 
 
 eq_ifstmt::iterator
-eq_ifstmt::output( request& stream , values &vars ){
+eq_ifstmt::output( request& stream , value_map &vars ){
 
-	values::const_iterator it = vars.find( name_ );
+	value_map::const_iterator it = vars.find( name_ );
 
 	if ( it != vars.end() ){
 		if ( (*it).second && (*it).second->find( value_ ) != (*it).second->end() ) {
 			return self_++;
 		}
 	} else {
-		values vals = stream.get_value( name_ );
+		value_map vals = stream.get_value( name_ );
 // 		if ( (*values).second && (*it).second->find( value_ ) != (*it).second->end() ) {
 
 // 		}

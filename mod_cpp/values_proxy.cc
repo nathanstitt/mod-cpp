@@ -5,21 +5,23 @@
  * See file COPYING for use and distribution permission.
  */
 
-#include "mod_cpp/values.h"
+#include "mod_cpp/value_map.h"
 #include "mod_cpp/values_proxy.h"
 
 using namespace mod_cpp;
 
 values_proxy::values_proxy() :
 	ptr_( 0 ),
+	mutex_( new boost::mutex ),
 	count_( new unsigned int(1) )
 {
 
 }
 
 
-values_proxy::values_proxy( values *val ) :
+values_proxy::values_proxy( value_map *val ) :
 	ptr_( val ),
+	mutex_( new boost::mutex ),
 	count_( new unsigned int(1) )
 {
 
@@ -27,41 +29,58 @@ values_proxy::values_proxy( values *val ) :
 
 values_proxy::values_proxy(const values_proxy& vp ) :
 	ptr_ ( vp.ptr_ ),
+	mutex_( vp.mutex_ ),
 	count_( vp.count_ )
 {
+	boost::mutex::scoped_lock scoped_lock( *mutex_ );
 	++*count_;
 }
 
 values_proxy&
 values_proxy::operator=( const values_proxy& vp ) {
 	if ( this != &vp ) {
+		boost::mutex::scoped_lock scoped_lock( *mutex_ );
 		if ( 0 == --*count_ ) {
 			this->zero_count();
 		}
 		ptr_ = vp.ptr_;
 		count_ = vp.count_;
+		mutex_ = vp.mutex_;
 		++*count_;
         }
         return *this;
 }
 
 void
-values_proxy::reset( values *val ){
-	if ( ptr_ && ( 0 == --(*count_) ) ) {
-		delete ptr_;
-		delete count_;
+values_proxy::set( value_map *val ){
+	bool del = false;
+	{
+		boost::mutex::scoped_lock scoped_lock( *mutex_ );
+		if ( ptr_ && ( 0 == --(*count_) ) ) {
+			del = true;
+		}
+	}
+	if ( del ) {
+		this->zero_count();
 	}
 	count_ =  new unsigned int(1);
+	mutex_ =  new boost::mutex;
 	ptr_ = val;
 }
 
-values&
-values_proxy::operator*() const {
+value_map&
+values_proxy::operator*() const throw(bad_dref){
+	if ( ! ptr_ ){
+		throw bad_dref();
+	}
 	return *ptr_;
 }
 
-values*
-values_proxy::operator->() const {
+value_map*
+values_proxy::operator->() const throw(bad_dref){
+	if ( ! ptr_ ){
+		throw bad_dref();
+	}
 	return ptr_;
 }
 
@@ -70,13 +89,19 @@ void
 values_proxy::zero_count(){
 	delete count_;
 	delete ptr_;
-	count_ = 0;
-	ptr_ 	= 0;
+	delete mutex_;
 }
 
 
 values_proxy::~values_proxy() {
-	if ( ptr_ && ( 0 == --(*count_) ) ) {
+	bool del = false;
+	{
+		boost::mutex::scoped_lock scoped_lock( *mutex_ );
+		if ( ptr_ && ( 0 == --(*count_) ) ) {
+			del = true;
+		}
+	}
+	if ( del ){
 		this->zero_count();
 	}
 }

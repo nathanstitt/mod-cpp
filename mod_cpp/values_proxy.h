@@ -5,31 +5,33 @@
  * See file COPYING for use and distribution permission.
  */
 
-
-
 #ifndef _MOD_CPP_VALUES_PROXY_H_
 #define _MOD_CPP_VALUES_PROXY_H_
 
-
+#include <boost/thread/mutex.hpp>
 
 namespace mod_cpp {
-	class values;
+	class value_map;
 
 	class values_proxy {
+
 	public:
+		struct bad_dref {};
+
 		values_proxy();
 		values_proxy( const values_proxy &vp );
-		values_proxy( values *val );
+		values_proxy( value_map *val );
 		values_proxy& operator=( const values_proxy& vp );
-		void reset( values *val );
-		values& operator*() const;
-		values* operator->() const;
+		void set( value_map *val );
+		value_map& operator*() const throw(bad_dref);
+		value_map* operator->() const throw(bad_dref);
 		bool valid() const;
 		virtual void zero_count();
 		virtual ~values_proxy();
 		operator bool() const;	
 	private:
-		values *ptr_;
+		value_map *ptr_;
+		mutable boost::mutex *mutex_;
 		unsigned int *count_;
 	};
 }

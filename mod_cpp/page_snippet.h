@@ -14,34 +14,29 @@
 #include "boost/shared_ptr.hpp"
 #include "mod_cpp/parameter.h"
 #include "mod_cpp/request.h"
-
+#include "mod_cpp/value_map.h"
 
 namespace mod_cpp {
 	class page_snippet {
 	public:
-		typedef boost::shared_ptr<page_snippet> ptr;
-
-		bool add_snippet( const ptr& snippet );
-
 		page_snippet();
 
 		virtual ~page_snippet();
 
-		void virtual output_yourself( request& req );
-	private:
+		void virtual output_yourself( request& req, value_map& vals );
 
-		void output_children( request& req );
+	protected:
+		virtual page_snippet* new_value_type();
 
-		std::list< ptr > children_;
 	};
 }
 
-inline
-mod_cpp::request &
-operator << ( mod_cpp::request& req, mod_cpp::page_snippet& ps ){
-	ps.output_yourself( req );
-	return req;
-}
+// inline
+// mod_cpp::request &
+// operator << ( mod_cpp::request& req, mod_cpp::page_snippet& ps ){
+// 	ps.output_yourself( req  );
+// 	return req;
+// }
 
 
 #endif //  _MOD_CPP_PAGE_SNIPPET_H_

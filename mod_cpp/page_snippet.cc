@@ -10,27 +10,15 @@
 
 using namespace mod_cpp;
 
-bool
-page_snippet::add_snippet( const ptr& snippet) {
-	//	children_.push_back( ptr );
-	return true;
-}
-
 void
-page_snippet::output_yourself( request& req ) {
+page_snippet::output_yourself( request& req, value_map& vals ) {
 	req << "ouputing myself " << this << std::endl;
-	this->output_children( req );
 }
 
-void
-page_snippet::output_children( request& req ){
-	
-	for ( std::list<ptr>::const_iterator it = children_.begin();
-	      it != children_.end(); it++ ){
-		(*it)->output_yourself( req );
-	}
+page_snippet*
+page_snippet::new_value_type(){
+	return new page_snippet;
 }
-
 
 page_snippet::page_snippet() {
 

@@ -1,8 +1,9 @@
 CLEANFILES = .libs/libmod_cpp.so *~
 
-libmod_cpp_la_SOURCES = \
+libmod_cpp_la_SOURCES = condition.cpp  exceptions.cpp  mutex.cpp  once.cpp  recursive_mutex.cpp  thread.cpp  threadmon.cpp  tss.cpp  xtime.cpp \
 apache_interface.c \
-values.cc \
+decode_query_args.cc \
+value_map.cc \
 req_handler.cc \
 functions.cc \
 parameter.cc \
@@ -21,7 +22,7 @@ chunks_eq_ifstmt.cc \
 chunks_ne_ifstmt.cc \
 chunks_exec.cc
 
-libmod_cpp_la_LDFLAGS = -rdynamic -ltmplsql -lomnithread -lstdc++ -lcppunit
+libmod_cpp_la_LDFLAGS = -rdynamic -ltmplsql -lomnithread  -lboostthreads -lstdc++ -lcppunit
 
 INCLUDES = -I@top_srcdir@
 

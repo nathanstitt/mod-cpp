@@ -10,14 +10,19 @@
 #include "mod_cpp/request.h"
 #include "config.h"
 #include "mod_cpp/modules.h"
+#include "mod_cpp/values_proxy.h"
 
 int
 mod_cpp_call_handler( request_rec *r ) {
 
 	mod_cpp::request req(r);
 	req << "testing one two three\n";
-	req.dump();
-
+	try {
+		req.dump();
+	}
+	catch (	mod_cpp::values_proxy::bad_dref ) {
+		req << "Caught bad pointer dereference\n";
+	}
 	if ( strcmp(r->handler, "mod_cpp_call_handler") ) {
 		return DECLINED;
 	}
@@ -44,7 +49,7 @@ mod_cpp_call_handler( request_rec *r ) {
 	int ret_code = DECLINED;
 	try {
 		if ( ps ){
-			req << *ps;
+			//req << *ps;
 			ret_code = OK;
 		}
 	}

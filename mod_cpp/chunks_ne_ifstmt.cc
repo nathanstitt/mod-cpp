@@ -19,7 +19,7 @@ ne_ifstmt::ne_ifstmt( unsigned int line_number, const iterator& end, const std::
 }
 
 ne_ifstmt::iterator
-ne_ifstmt::output( request& stream , values &vars ){
+ne_ifstmt::output( request& stream , value_map &vars ){
 
 // 	values::const_iterator it = vars.find( name_ );
 

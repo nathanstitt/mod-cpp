@@ -9,10 +9,10 @@
 #ifndef _MOD_CPP_SNIPPET_ARGS_H_
 #define _MOD_CPP_SNIPPET_ARGS_H_
 
-#include "mod_cpp/values.h"
+#include "mod_cpp/value_map.h"
 
 namespace mod_cpp {
-	class snippet_args : public values {
+	class snippet_args : public value_map {
 
 	};
 }
