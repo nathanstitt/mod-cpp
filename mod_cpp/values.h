@@ -18,12 +18,10 @@ namespace mod_cpp {
 	class values {
 		typedef gnu::hash_map< key_type, value_type*, str_hash > storage_type;
 	public:
-
-		struct values_iterator {
-
+		struct iterator {
 			typedef std::forward_iterator_tag iterator_category;
 			typedef std::string value_type;
-			
+
 			iterator operator++() {
 				++it_;
 				return *this;
@@ -46,43 +44,49 @@ namespace mod_cpp {
 				return tmp;
 			}
 
+			bool operator==( const iterator& it ) const { return it.it_ == it_; }
+			bool operator!=( const iterator& it ) const { return it.it_ != it_; }
+			value_type* operator->() const { return &(operator*()); }
+			value_type& operator*() const { return (*it_).first; }
 
-			bool operator==( const iterator& it ) const {
-				return it.it_ == it_;
-			}
-
-			bool operator!=( const iterator& it ) const {
-				return it.it_ != it_;
-			}
-
-			value_type& operator*() const { 
-				return (*it_).first;
+			values* children(){
+				if ( (*it_).second ) {
+					return *(*it_).second;
+				} else {
+					return 0;
+				}
 			}
 		private:
 			iterator( const storage_type::iterator& it ) : it_( it ) { }
 			storage_type::iterator it_;
 		};
-
+		
 		typedef values value_type;
 		typedef std::string key_type;
 
-		std::string value();
-
-		iterator value( std::string key );
+		iterator value( const std::string& key ) const {
+			return iterator( values_.find( key ) );
+		}
 
 		iterator begin();
 
 		iterator end();
 
-		insert( const std::string &value );
+		insert( const std::string &value ) {
+			inline iterator insert( const key_type& key ){
+				return insert( value,0 );
+			}
+		}
 
-		insert( const std::string &key, const std::string &value );
+		insert( const std::string &key, const std::string &value ) {
+			return values_.insert( std::pair<key_type, value_type>( key,value_type() ) ).first;
+		}
 
-
+		
 	private:
-
+		
 		storage_type values_;
-
+		
 	};
 }
 
