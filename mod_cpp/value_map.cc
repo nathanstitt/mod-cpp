@@ -55,11 +55,8 @@ value_map::insert_value( value_type value, const std::string &name, const std::s
 	boost::tokenizer< boost::escaped_list_separator<char> > tokens( name ,sep );
 
 	for( boost::tokenizer< boost::escaped_list_separator<char> >::iterator cur_name = tokens.begin();  tokens.end() != cur_name; ++cur_name ){
-		value_map::iterator it = value->find( *cur_name );
-		if ( value->end() == it ) {
-			value_map::iterator it = value->insert( *cur_name );
-			value = (*it).second;
-		}
+		value_map::iterator it = value->insert( *cur_name );
+		value = (*it).second;
 	}
 	return value;
 }
@@ -90,6 +87,24 @@ value_map::empty() const {
 	return values_.empty();
 }
 
+
+std::string
+value_map::get_element_num( unsigned int index ){
+	boost::recursive_mutex::scoped_lock scoped_lock(mutex_);
+	std::string ret_val;
+	unsigned int i = 0;
+	const_iterator it = values_.begin();
+	for ( ; it != values_.end() && i <= index; it++ ){
+		i++;
+	}
+	if ( i == index && it != values_.end()){
+		ret_val = (*it).first;
+		std::cout << "map found element num " << i << " ret " << ret_val << std::endl;
+	} else {
+		std::cout << "map did not find element num " << i << std::endl;
+	}
+	return ret_val;
+}
 
 std::string
 value_map::get_single_value(){
@@ -151,6 +166,12 @@ value_map::erase( const iterator &it ) {
 	values_.erase( it );
 }
 
+void
+value_map::clear(){
+	boost::recursive_mutex::scoped_lock scoped_lock(mutex_);
+	values_.clear();
+}
+
 value_map::iterator
 value_map::insert( const std::string &value ){
 	return this->insert( value, value_type( this->create_child() ) );
@@ -166,7 +187,7 @@ value_map::insert( const std::string &key, const value_map::value_type &proxy ){
 	boost::recursive_mutex::scoped_lock scoped_lock(mutex_);
 	storage_type::iterator it = values_.find( key );
 	if ( it != values_.end() ) {
-		return this->end();
+		(*it).second->merge( proxy );
 	} else {
 		it = ( values_.insert( std::pair<key_type, value_type >( key,proxy ) ) ).first;
 	}

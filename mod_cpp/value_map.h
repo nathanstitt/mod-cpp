@@ -37,6 +37,7 @@ namespace mod_cpp {
 		size_type size() const;
 		bool empty() const;
 
+		std::string get_element_num( unsigned int index );
 		std::string get_single_value();
 		void set_single_value( const std::string& value );
 
@@ -50,6 +51,8 @@ namespace mod_cpp {
 
 		void erase( const key_type &key );
 		void erase( const iterator &it );
+
+		void clear();
 
 		iterator insert( const key_type &value );
 		iterator insert( const const_iterator &val );

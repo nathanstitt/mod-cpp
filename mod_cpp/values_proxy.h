@@ -20,7 +20,7 @@ namespace mod_cpp {
 
 		values_proxy();
 		values_proxy( const values_proxy &vp );
-		values_proxy( value_map *val );
+		explicit values_proxy( value_map *val );
 		values_proxy& operator=( const values_proxy& vp );
 		void set( value_map *val );
 		value_map& operator*() const throw(bad_dref);

@@ -98,7 +98,7 @@ request::flush_buffer(){
 
 
 request::~request(){
-	this->dump_node( values_ , 1);
+	//this->dump_node( values_ , 1);
 	output_buffer_.flush();
 }
 

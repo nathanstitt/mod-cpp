@@ -165,9 +165,13 @@ get_command( const std::string &command, unsigned int line_number, const mod_cpp
 mod_cpp::values_proxy
 split_values( const std::string& str ) {
 	mod_cpp::values_proxy vals( new mod_cpp::value_map );
+
 	boost::escaped_list_separator<char> pair_sep( '\\',  ',', '\"');
+
 	boost::tokenizer< boost::escaped_list_separator<char> > pairs_tok( str ,pair_sep );
+
 	boost::escaped_list_separator<char> key_val_sep( '\\',  '=', '\"');
+
 	for( boost::tokenizer< boost::escaped_list_separator<char> >::iterator pair = pairs_tok.begin();  pairs_tok.end() != pair; ++pair ){
 		boost::tokenizer< boost::escaped_list_separator<char> > key_val_tok( *pair ,key_val_sep );
 		boost::tokenizer< boost::escaped_list_separator<char> >::iterator key_val = key_val_tok.begin();
@@ -177,7 +181,11 @@ split_values( const std::string& str ) {
 		}
 		++key_val;
 		if ( key_val_tok.end() != key_val ) {
-			vals->insert( key, *key_val );
+			mod_cpp::values_proxy loc = mod_cpp::value_map::get_value( vals, key );
+			if ( ! loc ){
+				loc = mod_cpp::value_map::insert_value( vals, key );
+			}
+			loc->insert( *key_val );
 		}
 	}
 	return vals;
