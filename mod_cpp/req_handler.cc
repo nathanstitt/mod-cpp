@@ -28,26 +28,27 @@ mod_cpp_call_handler( request_rec *r ) {
 	server += ")";
 	apr_table_setn(r->headers_out, "Server", server.c_str() );
 
-
+	ap_rputs( "Here We Go.........\n", r );
 	if ( ! snip ){
-		mod_cpp::html_snippet::value_type a = mod_cpp::get_html_snippet("out.html");
-		if ( a ){
-			snip = dynamic_cast<mod_cpp::html_snippet*>( &(*a) );
-		}
-	}
+  		mod_cpp::html_snippet::value_type a = mod_cpp::get_html_snippet("out.html");
+  		if ( a ){
+  			snip = dynamic_cast<mod_cpp::html_snippet*>( &(*a) );
+  		}
+  	}
 
-	mod_cpp::request req(r);
+ 	mod_cpp::request req(r);
+ 	req << *snip;
 	
-	//	snip.refresh();
+// 	//	snip.refresh();
 
-	req << *snip;
 
-	try {
-		//		req.dump();
-	}
-	catch (	mod_cpp::values_proxy::bad_dref ) {
-		req << "Caught bad pointer dereference\n";
-	}
+
+// 	try {
+// 		//		req.dump();
+// 	}
+// 	catch (	mod_cpp::values_proxy::bad_dref ) {
+// 		req << "Caught bad pointer dereference\n";
+// 	}
 
 // // 	if ( strcmp(r->handler, "mod_cpp_call_handler") ) {
 // // 		return DECLINED;

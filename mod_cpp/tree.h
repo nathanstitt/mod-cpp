@@ -42,6 +42,7 @@ namespace utils {
 		{ }
 
 
+
 		self* add_child( key_type key ){
 			boost::recursive_mutex::scoped_lock scoped_lock(mutex_);
 			typename storage_type::iterator it = children_.find( key );
@@ -79,13 +80,15 @@ namespace utils {
 			boost::recursive_mutex::scoped_lock scoped_lock(mutex_);
 			return children_.size();
 		}
-
-		//! dtor
-		~tree(){
+		void clear(){
+			boost::recursive_mutex::scoped_lock scoped_lock(mutex_);
 			for ( iterator it = begin(); end() != it; ++it ){
-				boost::recursive_mutex::scoped_lock scoped_lock(mutex_);
 				delete (*it).second;
 			}
+		}
+		//! dtor
+		~tree(){
+			this->clear();
 		}
 
 	private:

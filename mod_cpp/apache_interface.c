@@ -13,16 +13,16 @@ extern const char* load_module( const char* name, const char* path_to_so );
 
 int set_tmpl_dir( const char* );
 int set_tmpl_cache_minutes( const char * );
-
+void child_init();
+void set_sql_username( const char* );
+void set_sql_database( const char* );
 
 /*
  * This routine is called before the server processes the configuration
  * files.  There is no return value.
  */
-static int x_child_init(apr_pool_t *pconf, apr_pool_t *plog, apr_pool_t *ptemp)
-{
+static void x_child_init(apr_pool_t *pconf, apr_pool_t *plog, apr_pool_t *ptemp) {
 	child_init();
-	return OK;
 }
 
 
@@ -42,6 +42,21 @@ set_template_dir ( cmd_parms *parms, void *mconfig, const char *arg ) {
 	} else {
 		return "Unable to set template directory.  Are you sure the account the webserver runs under has read permission to the directory?";
 	}
+}
+
+static
+const char*
+x_set_sql_username ( cmd_parms *parms, void *mconfig, const char *arg ) {
+	set_sql_username( arg );
+	return NULL;
+}
+
+
+static
+const char*
+x_set_sql_database ( cmd_parms *parms, void *mconfig, const char *arg ) {
+	set_sql_database( arg );
+	return NULL;
 }
 
 static
@@ -66,6 +81,8 @@ add_handler(cmd_parms *cmd, void *config,
 static const
 command_rec mod_cpp_cmds[] = {
 	AP_INIT_TAKE1("mod_cpp_template_dir", set_template_dir, NULL, RSRC_CONF,"Set location templates are stored"),
+	AP_INIT_TAKE1("mod_cpp_sql_database", x_set_sql_database, NULL, RSRC_CONF,"Set database to connect to"),
+	AP_INIT_TAKE1("mod_cpp_sql_username", x_set_sql_username, NULL, RSRC_CONF,"Set user name to connect to database as"),
 	AP_INIT_TAKE1("mod_cpp_tmpl_cache_minutes", set_tmpl_cache_time, NULL, RSRC_CONF,"Set number of minutes that templates should be cached"),
 	AP_INIT_TAKE2("load_mod_cpp_handler", add_handler, NULL, RSRC_CONF,"Load mod_cpp handler module"),
 	{NULL}

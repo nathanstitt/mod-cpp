@@ -20,6 +20,7 @@
 
 #include "mod_cpp/decode_query_args.h"
 #include "mod_cpp/user.h"
+#include "mod_cpp/group.h"
 
 #define ENV_READ_LEN 1024
 
@@ -40,34 +41,71 @@ request::request( request_rec *r ) :
 	//	ap_set_content_type( r_ , "text/html" );
 
 	this->rdbuf( &output_buffer_ );
-	std::cerr << "begin new request" << std::endl;
+	*this << "begin new request" << std::endl;
 
-	users::user::proxy up = users::user::find( 1 );
-	if ( up ){
-		*this << "Found user id 1\n";
-	} else {
-		*this << "Didn't find user id 1\n";
-	}
+
+
 
 	char *leftovers = 0;
 
-	std::string key,memory;
-	int len_read=0;
-	ap_setup_client_block(r_, REQUEST_CHUNKED_ERROR);
+ 	std::string key,memory;
+ 	int len_read=0;
+ 	ap_setup_client_block(r_, REQUEST_CHUNKED_ERROR);
 	
-	if( ( r_->method_number == M_POST ) || ( r_->method_number == M_PUT ) ) {
-		char buf[ENV_READ_LEN];
-		while( (len_read =  ap_get_client_block(r_, buf, sizeof(buf)-1) ) > 0) {
-			buf[len_read]='\0';
+ 	if( ( r_->method_number == M_POST ) || ( r_->method_number == M_PUT ) ) {
+ 		char buf[ENV_READ_LEN];
+ 		while( (len_read =  ap_get_client_block(r_, buf, sizeof(buf)-1) ) > 0) {
+ 			buf[len_read]='\0';
 
-			decode_query_args( buf,memory,key,values_,&leftovers );
-		}
-	} else {
-		if (r_->args)
-			decode_query_args( r_->args, memory,key,values_,&leftovers );
+ 			decode_query_args( buf,memory,key,values_,&leftovers );
+ 		}
+ 	} else {
+ 		if (r_->args)
+ 			decode_query_args( r_->args, memory,key,values_,&leftovers );
+ 	}
+
+ 	finish_query_args_decode( memory,key,values_,&leftovers );
+
+
+
+ 	users::user::proxy up( users::user::find( 1 ) );
+ 	if ( up ){
+ 		*this << "Found user id 1\n";
+ 	} else {
+ 		*this << "Didn't find user id 1\n";
+ 	}
+
+
+  	users::group::proxy gp( users::group::find( 3 ) );
+  	if ( gp ){
+  		*this << "Found group 1\n";
+
+// 		users::group::proxy unp = users::group::create("nappy",up,gp );
+// 		if ( unp ){
+// 			*this << "Successfully created group\n";
+// 		} else {
+// 			*this << "Failed to create group\n";
+// 		}
+  	} else {
+  		*this << "Didn't find group id 1\n";
+  	}
+	value_map::iterator it = values_->find("user");
+	if ( it != values_->end() ){
+
+ 		users::group::proxy unp = users::group::create( (*it).second->get_single_value()  ,up,gp );
+ 		if ( unp ){
+ 			*this << "Successfully created group " << (*it).second->get_single_value() << "\n";
+ 		} else {
+ 			*this << "Failed to create group " << (*it).second->get_single_value() << "\n";
+ 		}
 	}
+	users::group::dump_tree ( *this );
 
-	finish_query_args_decode( memory,key,values_,&leftovers );
+	*this << " BEGIN ENV DUMP \n";
+
+	this->dump_node( values_ );
+
+	*this << " FINISH ENV DUMP \n";
 }
 
 

@@ -11,11 +11,16 @@
 #include <boost/lexical_cast.hpp>
 #include <boost/tokenizer.hpp>
 #include <iostream>
+#include "tmplsql/rdms.h"
 
 static std::string tmpl_dir_;
 static time_t tmpl_cache_time_ = 0;
 static mod_cpp::html_snippet::value_type snippets_cache_;
 static bool initialized = false;
+static std::string sql_username_;
+static std::string sql_database_;
+
+extern void read_group_tree();
 
 std::string&
 mod_cpp::tmpl_dir(){
@@ -50,10 +55,30 @@ set_tmpl_cache_minutes( const char* minutes ) {
 }
 
 
+
+
+void
+set_sql_username( const char* username ){
+	sql_username_=username;
+}
+
+void set_sql_database( const char* database ){
+	sql_database_=database;
+}
+
 void
 child_init(){
 	if ( ! initialized ){
 		std::cout << "Initialization" << std::endl;
+
+		tmplsql::rdms::connection_string cs;
+		cs.dbname = mod_cpp::get_sql_database();
+		cs.login = mod_cpp::get_sql_username();
+		tmplsql::rdms::initialize(  cs,5 );
+		
+		initialized = true;
+
+		read_group_tree();
 
 	}
 };
@@ -92,8 +117,19 @@ mod_cpp::get_html_snippet( const std::string& location ){
 	} else {
 		return html_snippet::value_type();
 	}
-	
+}
 
+
+
+
+std::string
+mod_cpp::get_sql_username(){
+	return sql_username_;
+}
+
+std::string
+mod_cpp::get_sql_database(){
+	return sql_database_;
 }
 
 

@@ -9,8 +9,8 @@
 #define _MOD_CPP_USERS_USER_H_
 
 #include <boost/thread/recursive_mutex.hpp>
-#include <boost/shared_ptr.hpp>
 #include "mod_cpp/tree.h"
+#include "boost/shared_ptr.hpp"
 
 namespace mod_cpp {
 	namespace users {
@@ -23,7 +23,7 @@ namespace mod_cpp {
 
 		public:
 			typedef boost::shared_ptr<user> proxy;
-
+			friend class proxy;
 			static proxy find( id_t id );
 
 			//! unique id for the user
@@ -61,10 +61,10 @@ namespace mod_cpp {
 			// 		bool has_perm( permissions::value_type );
 
 			~user();
+
 		private:
 			void initialize( id_t id );
 			id_t id_;
-
 			std::string login_;
 			std::string password_;
 			time_t last_pageview_;
@@ -72,7 +72,7 @@ namespace mod_cpp {
 
 			bool admin_;
 			bool disabled_;
-			boost::shared_ptr<user> me_;
+		
 			mutable boost::recursive_mutex mutex_;
 		};
 	} // namespace users

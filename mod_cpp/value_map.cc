@@ -13,27 +13,29 @@ using namespace mod_cpp;
 
 value_map::value_type
 value_map::get_value( value_type value, const std::string &name, const std::string& prepend ){
+	if ( ! value ){
+		return value_type();
+	}
+
 	std::string search_str;
 	if ( ! prepend.empty() ) {
 		search_str = prepend + "." + name;
 	} else {
 		search_str = name;
 	}
+	bool success = true;
 
-	bool success  = true;
-	boost::escaped_list_separator<char> sep( '\\',  '.', '\"');
-	boost::tokenizer< boost::escaped_list_separator<char> > tokens( name ,sep );
-
-	for( boost::tokenizer< boost::escaped_list_separator<char> >::iterator cur_name = tokens.begin();  tokens.end() != cur_name; ++cur_name ){
+	boost::tokenizer<> tok(search_str);
+	for( boost::tokenizer<>::iterator cur_name=tok.begin(); cur_name!=tok.end();++cur_name){
 		value_map::iterator it = value->find( *cur_name );
 		if (  value->end() != it ){
 			value = (*it).second;
-
 		} else {
 			success = false;
 			break;
 		}
 	}
+
 	if ( success ) {
 		return value;
 	} else {
@@ -51,10 +53,8 @@ value_map::insert_value( value_type value, const std::string &name, const std::s
 		search_str = name;
 	}
 
-	boost::escaped_list_separator<char> sep( '\\',  '.', '\"');
-	boost::tokenizer< boost::escaped_list_separator<char> > tokens( name ,sep );
-
-	for( boost::tokenizer< boost::escaped_list_separator<char> >::iterator cur_name = tokens.begin();  tokens.end() != cur_name; ++cur_name ){
+	boost::tokenizer<> tok(search_str);
+	for( boost::tokenizer<>::iterator cur_name=tok.begin(); cur_name!=tok.end();++cur_name){
 		value_map::iterator it = value->insert( *cur_name );
 		value = (*it).second;
 	}

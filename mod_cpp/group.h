@@ -10,12 +10,14 @@
 
 #include <boost/thread/recursive_mutex.hpp>
 #include <boost/shared_ptr.hpp>
-
+#include "mod_cpp/request.h"
 #include "mod_cpp/tree.h"
 #include "mod_cpp/user.h"
 
 namespace mod_cpp {
 	namespace users {
+
+		
 
 		class group {
 		public:
@@ -27,10 +29,11 @@ namespace mod_cpp {
 
 			id_t id();
 			bool valid();
-
 			std::string name();
 			user::proxy admin();
 			static proxy find( id_t id );
+			static proxy create( std::string name,user::proxy admin, group::proxy parent );
+			static void dump_tree( mod_cpp::request &r , utils::tree<group::id_t>* tr = 0 , int depth = 0 ); 
 			~group();
 		private:
 			void initialize( user::id_t id );
@@ -38,9 +41,8 @@ namespace mod_cpp {
 			std::string name_;
 			user::id_t admin_id_;
 			utils::tree<id_t>* location_;
-			boost::shared_ptr<group> me_;
 		};
-
-	} // namespace groups
+	
+	} // namespace users
 } // namespace mod_cpp
 #endif // _GROUPS_USER_H_

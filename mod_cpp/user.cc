@@ -18,54 +18,37 @@
  */
 
 #include "mod_cpp/user.h"
-
-#include <boost/weak_ptr.hpp>
 #include <tmplsql/tmplsql.h>
 
 #include <iostream>
 using namespace mod_cpp::users;
 
-typedef gnu::hash_map<user::id_t,boost::weak_ptr<user> > active_hash_t;
+typedef gnu::hash_map<user::id_t,user::proxy > active_hash_t;
 static active_hash_t active_hash;
 
 static boost::recursive_mutex lookup_mutex_;
 static boost::recursive_mutex active_mutex_;
 
-static user::proxy
-active_list_add( user * usr ) {
-	user::proxy ret_val;
+void
+active_list_add( user::proxy usr ) {
 	boost::recursive_mutex::scoped_lock scoped_lock( active_mutex_ );
 	active_hash_t::iterator it = active_hash.find( usr->id() );
 	if ( active_hash.end() == it ) {
-		user::proxy up(usr);
-		ret_val = up;
-		active_hash.insert( std::pair< user::id_t, boost::weak_ptr<user> >( usr->id(), boost::weak_ptr<user>(up) ) );
-	} else {
-		user::proxy up( (*it).second );
-		ret_val = up;
+		active_hash.insert( std::pair< user::id_t, user::proxy >( usr->id(),  usr  ) );
 	}
-	return ret_val;
 }
 
 
-static void
-active_list_rm( const user::proxy &usr ){
-	if ( usr && usr.unique() ){
-		boost::recursive_mutex::scoped_lock scoped_lock( active_mutex_ );
-		active_hash.erase( usr->id() );
-	}
-}
 
 static user::proxy 
 active_list_retrieve( user::id_t id ){
 	boost::recursive_mutex::scoped_lock scoped_lock( active_mutex_ );
-	user::proxy ret_val;
 	active_hash_t::iterator it = active_hash.find( id );
 	if ( active_hash.end() != it ) {
-		user::proxy up( (*it).second );
-		ret_val = up;
+		return  (*it).second;
+	} else {
+		return 	user::proxy();
 	}
-	return ret_val;
 }
 
 
@@ -77,30 +60,31 @@ user::user( user::id_t id ) :
 	id_(0)
 {
 	this->initialize( id );
+	std::cout << "user " << id << " initialized ";
 	if ( id_ ){
-		me_ = active_list_add(this);
-		if ( me_.get() != this ) {
-
-		}
-	}
+		std::cout << " ok";
+	} 
+	std::cout << std::endl;
 }
 
 
 user::proxy
 user::find( user::id_t id ) {
-
-	user::proxy ret_val( active_list_retrieve( id ) );
-
-	if ( ! ret_val ){
-		user *usr = new user( id );
-		if ( usr->valid() ){
-			user::proxy tmp( usr );
-			ret_val = tmp;
-		} else {
-			delete usr;
-		}
+	user::proxy u( active_list_retrieve( id ) );
+	if ( ! u ){
+ 		user *usr = new user( id );
+ 		if ( usr->valid() ){
+			proxy ret_val( usr );
+			active_list_add( ret_val );
+			return ret_val;
+			
+ 		} else {
+ 			delete usr;
+			return user::proxy();
+ 		}
+	} else {
+		return u;
 	}
-	return ret_val;
 }
 
 
@@ -118,6 +102,8 @@ user::valid() const {
 void
 user::initialize( user::id_t id ){
 	tmplsql::handle h;
+	std::cout << "Handle status is: " << h->ping() << std::endl;
+
 	*h << "select disabled,login,password," 
 	   << tmplsql::rdms::epoch_date("last_pageview") << "," 
 	   << tmplsql::rdms::epoch_date("created_on")
@@ -126,7 +112,7 @@ user::initialize( user::id_t id ){
 	tmplsql::recordset<bool,std::string,std::string,time_t,time_t> rs(h);
 
 	tmplsql::recordset<bool,std::string,std::string,time_t,time_t>::iterator it = rs.begin();
-	      
+
 	if ( rs.end() != it ){
 		id_ = id;
 		disabled_ = it.get<0>();
@@ -191,5 +177,5 @@ user::disabled() const {
 
 
 user::~user(){
-	active_list_rm(me_);
+
 }
