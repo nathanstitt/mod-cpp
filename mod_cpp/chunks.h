@@ -24,5 +24,6 @@
 #include "mod_cpp/chunks_loop.h"
 #include "mod_cpp/chunks_endloop.h"
 #include "mod_cpp/chunks_include.h"
+#include "mod_cpp/chunks_exists_ifstmt.h"
 
 #endif // _MOD_CPP_CHUNKS_H_

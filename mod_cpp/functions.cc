@@ -19,13 +19,13 @@
 
 static std::string tmpl_dir_;
 static time_t tmpl_cache_time_ = 0;
-static mod_cpp::html_snippet::value_type snippets_cache_;
 static bool initialized = false;
 static std::string sql_username_;
 static std::string sql_database_;
 
 static bool cache_enabled_ = true;
 
+static mod_cpp::values_proxy snippet_root;
 
 std::string&
 mod_cpp::tmpl_dir(){
@@ -35,9 +35,12 @@ mod_cpp::tmpl_dir(){
 
 bool
 set_tmpl_dir( const char* location ){
+	std::cout << "Set tmpl dir\n";
 	if ( !  access( location,R_OK | X_OK ) ){
 		tmpl_dir_ = location;
-		snippets_cache_.set( new mod_cpp::html_snippet( location ) );
+		std::cout << "Set tmpl dir\n";
+		snippet_root.set( new mod_cpp::html_snippet( location ) );
+		std::cout << "Set tmpl dir\n";
 		return true;
 	}  else {
 		return false;
@@ -108,36 +111,50 @@ mod_cpp::tmpl_cache_seconds(){
 	return tmpl_cache_time_;
 }
 
-mod_cpp::html_snippet::value_type
-mod_cpp::get_html_snippet( const std::string& location ){
+
+mod_cpp::html_snippet*
+mod_cpp::site_root(){
+	value_map *vm = &(*snippet_root);
+	if ( vm ) {
+		mod_cpp::html_snippet *snip = dynamic_cast<mod_cpp::html_snippet*>( &(*vm) );
+		if ( snip ){
+			return snip;
+		} else {
+			return 0;
+		}
+	} else {
+		return 0;
+	}
+}
+
+mod_cpp::values_proxy
+mod_cpp::get_snippet( const std::string& name ){
+
+	values_proxy snip = snippet_root;
+
 	boost::escaped_list_separator<char> sep( '\\',  '/', '\"');
-	boost::tokenizer< boost::escaped_list_separator<char> > tok( location, sep );
+	boost::tokenizer< boost::escaped_list_separator<char> > tok( name, sep );
 	bool success = true;
-	html_snippet::value_type cur_loc = snippets_cache_;
-	boost::tokenizer< boost::escaped_list_separator<char> >::iterator file = tok.begin();
+
+       	boost::tokenizer< boost::escaped_list_separator<char> >::iterator file = tok.begin();
 	for( ; tok.end() != file; ++file ){
-		html_snippet::iterator it = cur_loc->find( *file );
-		if (  cur_loc->end() == it ){
+		page_snippet::iterator it = snip->find( *file );
+		if (  snip->end() != it ){
+			snip = (*it).second;
+		} else {
 			success = false;
 			break;
-		} else {
-			cur_loc = (*it).second;
-		}
-	}
-	if ( ( success == false ) && ++file == tok.end() ){
-		html_snippet::iterator it = cur_loc->find( "index.html" );
-		if (  cur_loc->end() != it ){
-			cur_loc = (*it).second;
-			success = true;
 		}
 	}
 
-	if ( success ){
-		return cur_loc;
+	if ( success ) {
+		return snip;
 	} else {
-		return html_snippet::value_type();
+		return values_proxy();
 	}
 }
+
+
 
 
 

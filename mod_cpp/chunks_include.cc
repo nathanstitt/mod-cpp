@@ -15,7 +15,7 @@ using namespace mod_cpp::chunks;
 
 include::include( unsigned int line_number, const iterator& end, const std::string& name ) :
 	base( line_number,end ),
-	snippet_( get_html_snippet(name) ),
+	snippet_( get_snippet(name) ),
 	name_( name )
 {
 
@@ -27,6 +27,7 @@ include::output( request& stream  ){
 	value_map::value_type vars = value_map::get_value( stream.values(), name_ );
 
 	if ( snippet_ ) {
+		
 		html_snippet *snip = dynamic_cast<html_snippet*>( &(*snippet_) );
 		if ( snip ){
 			if ( stream.inc_recursive_count() < 100 ){

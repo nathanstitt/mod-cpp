@@ -33,8 +33,11 @@ static apr_status_t x_child_exit(void *data) {
 }
 
 static void x_child_init(apr_pool_t *p, server_rec *s) {
+	printf("Child Init\n");
 	child_init();
+	printf("Child Init\n");
 	apr_pool_cleanup_register(p, s, x_child_exit, x_child_exit);
+	printf("Child Init\n");
 }
 
 
@@ -42,6 +45,7 @@ static void x_child_init(apr_pool_t *p, server_rec *s) {
 static
 void
 mod_cpp_register_hooks( apr_pool_t * p) {
+	printf("reg hooks\n");
 	ap_hook_handler( mod_cpp_call_handler, NULL, NULL, APR_HOOK_MIDDLE );
 	ap_hook_child_init( x_child_init, NULL, NULL, APR_HOOK_MIDDLE );
 }
@@ -50,6 +54,7 @@ mod_cpp_register_hooks( apr_pool_t * p) {
 static
 const char*
 set_template_dir ( cmd_parms *parms, void *mconfig, const char *arg ) {
+	printf("set tmpl dir\n");
 	if ( set_tmpl_dir( arg ) ) {
 		return NULL;
 	} else {
@@ -60,6 +65,7 @@ set_template_dir ( cmd_parms *parms, void *mconfig, const char *arg ) {
 static
 const char*
 x_set_sql_username ( cmd_parms *parms, void *mconfig, const char *arg ) {
+	printf("sql username\n");
 	set_sql_username( arg );
 	return NULL;
 }
@@ -68,13 +74,16 @@ x_set_sql_username ( cmd_parms *parms, void *mconfig, const char *arg ) {
 static
 const char*
 x_set_sql_database ( cmd_parms *parms, void *mconfig, const char *arg ) {
+	printf("sql d\n");
 	set_sql_database( arg );
+	printf("sql d\n");
 	return NULL;
 }
 
 static
 const char *
 x_disable_caching(cmd_parms *cmd, void *mconfig){
+	printf("disable cache");
 	disable_caching( 1 );
 	return NULL;
 }
@@ -83,6 +92,7 @@ x_disable_caching(cmd_parms *cmd, void *mconfig){
 static
 const char*
 set_tmpl_cache_time( cmd_parms *parms, void *mconfig, const char *arg ) {
+	printf("cache time\n");
 	if ( set_tmpl_cache_minutes( arg ) ) {
 		return NULL;
 	} else {

@@ -13,10 +13,23 @@
 #include "mod_cpp/gnu.h"
 
 
+#include "apr.h"
+#include "apr_lib.h"
+#include "apr_strings.h"
+
+#define APR_WANT_STRFUNC
+#include "apr_want.h"
+
+#include "httpd.h"
+#include "http_config.h"
+#include "http_core.h"
+#include "http_request.h"
+#include "http_log.h"
+
+
 static boost::recursive_mutex mutex;
 static bool set_cookie(request_rec *r);
 static bool refresh_rand_pool();
-static std::string get_value(request_rec *r);
 static bool set_cookie(request_rec *r);
 
 static const time_t valid_time = 10800; // 3 hours
@@ -44,7 +57,7 @@ static user_map_t user_map;
 
 mod_cpp::users::user_proxy
 mod_cpp::users::get_current_user( request_rec *r){
-	std::string cookie = get_value( r );
+	std::string cookie = get_cookie( r );
 	if ( ! cookie.empty() ){
 		boost::recursive_mutex::scoped_lock scoped_lock( mutex );
 		user_map_t::iterator it = user_map.find( cookie );
@@ -62,7 +75,7 @@ mod_cpp::users::get_current_user( request_rec *r){
 
 bool
 mod_cpp::users::login_user( request_rec *r, const user_proxy &user ){
-	std::string cookie = get_value( r );
+	std::string cookie = get_cookie( r );
 	if ( ! cookie.empty() ){
 		boost::recursive_mutex::scoped_lock scoped_lock( mutex );
 		user_map_t::iterator it = user_map.find( cookie );
@@ -79,9 +92,8 @@ mod_cpp::users::login_user( request_rec *r, const user_proxy &user ){
 }
 
 
-static
 std::string
-get_value(request_rec *r) {
+mod_cpp::users::get_cookie(request_rec *r) {
 	std::string ret_val;
 	const char *cookie;
 	const char *value;

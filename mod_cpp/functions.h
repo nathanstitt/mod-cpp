@@ -20,17 +20,17 @@ extern "C" {
 	void set_sql_username( const char* username );
 	void set_sql_database( const char* database );
 	void disable_caching( bool value );
-
 }
 
 
 namespace mod_cpp {
 	extern std::string& tmpl_dir();
 	extern time_t tmpl_cache_seconds();
-	extern html_snippet::value_type get_html_snippet( const std::string &location );
 	extern std::string get_sql_username();
 	extern std::string get_sql_database();
 	extern bool cache_enabled();
+	extern values_proxy get_snippet( const std::string& name );
+	extern html_snippet* site_root();
 }
 
 #endif // _MOD_CPP__FUNCTIONS_H_

@@ -228,6 +228,16 @@ user::sync(){
 	}
 }
 
+
+void
+user::populate_vars_tree( value_map::value_type &vars ){
+	value_map::iterator u = vars->insert( "user" );
+	if ( u != vars->end() ){
+		(*u).second->insert( "login",login_ );
+	}
+
+}
+
 user::~user(){
 	this->sync();
 }

@@ -12,12 +12,13 @@
 
 
 #include "mod_cpp/page_snippet.h"
+#include "mod_cpp/html_snippet.h"
+
 
 extern "C" {
 	extern const char* load_module( const char* name, const char* path_to_so );
 }
 
 
-extern mod_cpp::page_snippet* get_snippet( const char* name );
 
 #endif // _MOD_CPP_MODULES_H_

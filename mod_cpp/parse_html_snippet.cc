@@ -244,6 +244,8 @@ get_if_stmt(  const std::string &str, unsigned int line_number, const mod_cpp::c
  				ret_val = new mod_cpp::chunks::gt_ifstmt( line_number,end,name,value );
  			} else if ( "lt" == command ){
  				ret_val = new mod_cpp::chunks::lt_ifstmt( line_number,end,name,value );
+ 			}  else if ( "exists" == command ){
+ 				ret_val = new mod_cpp::chunks::exists_ifstmt( line_number,end,name );
  			}
 		}
 	}

@@ -11,8 +11,8 @@
 #include "mod_cpp/chunks_ifstmt.h"
 #include "mod_cpp/chunks_endif.h"
 
-namespace mod_cpp {
 
+namespace mod_cpp {
 	namespace chunks {
 		class eq_ifstmt : public ifstmt {
 		public:

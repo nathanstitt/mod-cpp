@@ -25,6 +25,7 @@ chunks_eq_ifstmt.cc \
 chunks_ne_ifstmt.cc \
 chunks_gt_ifstmt.cc \
 chunks_lt_ifstmt.cc \
+chunks_exists_ifstmt.cc \
 chunks_loop.cc \
 chunks_endloop.cc \
 chunks_endif.cc \

@@ -54,18 +54,30 @@ create table group_tree(
 );
 
 
+
 drop sequence permissions_id_seq;
 drop table permissions;
 create table permissions (
-	id integer primary key,
+	id serial primary key,
+	name text not null
+);
+
+create index permissions_index1 on permissions(name);
+
+drop table permission_tree;
+create table permission_tree(
+	permission_id integer references permissions(id)
+		on delete cascade
+		on update cascade,
 	parent integer references permissions(id)
 		on delete cascade
 		on update cascade
 );
 
 
+drop table group_perm_map;
 create table group_perm_map (
-	perm_id ineger references permissions(id)
+	permission_id integer references permissions(id)
 		on delete cascade
 		on update cascade,
 	group_id integer references groups(id)
@@ -73,8 +85,11 @@ create table group_perm_map (
 		on update cascade
 );
 
+create unique index group_perm_map_index1 on group_perm_map( permission_id,group_id );
+create index group_perm_map_index2 on group_perm_map( permission_id );
+create index group_perm_map_index3 on group_perm_map( group_id );
 
-create unique index group_tree_index1 on group_tree( group_id );
+
 
 insert into users( login,password ) values ( 'nas','' );
 insert into groups(name,admin) values ( 'admins',currval('users_id_seq') );
@@ -90,7 +105,20 @@ insert into users( login,password ) values ( 'airev','' );
 insert into groups(name,admin) values ( 'airev',currval('users_id_seq') );
 insert into group_tree( group_id,parent ) values ( currval('groups_id_seq'),currval('groups_id_seq') - 1 );
 
+insert into permissions(name) values ( 'root' );
+insert into permission_tree( permission_id,parent ) values ( currval('permissions_id_seq'),currval('permissions_id_seq') );
+insert into group_perm_map( permission_id,group_id ) values ( currval('permissions_id_seq'), ( select id from groups where name='admins' ) );
 
+insert into permissions(name) values ( 'items' );
+insert into permission_tree( permission_id,parent ) values ( currval('permissions_id_seq'),currval('permissions_id_seq') - 1 );
+
+insert into permissions(name) values ( 'show_no_show' );
+insert into permission_tree( permission_id,parent ) values ( currval('permissions_id_seq'),currval('permissions_id_seq') - 1 );
+insert into group_perm_map( permission_id,group_id ) values ( currval('permissions_id_seq'), ( select id from groups where name='airev' ) );
+
+
+insert into permissions(name) values ( 'users' );
+insert into permission_tree( permission_id,parent ) values ( currval('permissions_id_seq'),currval('permissions_id_seq') - 3 );
 
 
 

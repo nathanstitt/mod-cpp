@@ -15,31 +15,21 @@
 #include "httpd.h"
 #include "http_log.h"
 
-#include "omnithread.h"
 #include <iostream>
 #include "mod_cpp/values_proxy.h"
-#include "mod_cpp/value_map.h"
+#include "mod_cpp/functions.h"
 
-typedef mod_cpp::page_snippet* (*snippet_func)();
 
-static omni_mutex modules_mutex;
+typedef mod_cpp::values_proxy (*snippet_func)();
 
-struct eqstr {
-	bool operator()(const char* s1, const char* s2) const {
-		return strcmp(s1, s2) == 0;
-	}
-};
-
-gnu::hash_map<const char*,mod_cpp::page_snippet*,gnu::hash<const char*>,eqstr > modules_hash;
 
 const char* 
 load_module( const char* name, const char* path_to_so ){
 
-	omni_mutex_lock l( modules_mutex );
+	mod_cpp::values_proxy s = mod_cpp::get_snippet( name );
 
-	mod_cpp::page_snippet *s = get_snippet( name );
 	if ( s ){
-		ap_log_error(APLOG_MARK,APLOG_ERR, 0, NULL,"%s is already loaded %d", name,modules_hash.count(name));
+		ap_log_error(APLOG_MARK,APLOG_ERR, 0, NULL,"%s is already loaded", name );
 		return NULL;
 	}
 
@@ -57,29 +47,18 @@ load_module( const char* name, const char* path_to_so ){
 		return "Could not fetch symbol";
 	}
 
-	mod_cpp::page_snippet *snippet = snippet_factory();
+	mod_cpp::values_proxy snippet = snippet_factory();
+
 	if( ! snippet ){
 		ap_log_error(APLOG_MARK,APLOG_CRIT, 0, NULL,"shared object function %s returned null pointer!", name);
 		return "shared object function returned null pointer!";
 	}
-
-	modules_hash.insert( std::pair<const char*,mod_cpp::page_snippet* >(strndup(name,25),snippet ) );
+	mod_cpp::html_snippet *snip = mod_cpp::site_root();
+	if ( snip ) {
+		snip->insert( name, snippet );
+	}
 
 	ap_log_error(APLOG_MARK,APLOG_INFO, 0, NULL,"loaded %s", name);
 
 	return NULL;
-}
-
-
-mod_cpp::page_snippet*
-get_snippet( const char* name ){
-	mod_cpp::page_snippet *ret_val = 0;
-
-	gnu::hash_map<const char*,mod_cpp::page_snippet*,gnu::hash<const char*>,eqstr >::iterator it = modules_hash.find( name );
-
-	if ( modules_hash.end() != it ){
-		ret_val = (*it).second;
-	}
-
-	return ret_val;
 }

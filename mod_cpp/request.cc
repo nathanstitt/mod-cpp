@@ -45,8 +45,6 @@ request::request( request_rec *r ) :
 	//	ap_set_content_type( r_ , "text/html" );
 
 	this->rdbuf( &output_buffer_ );
-	*this << "begin new request" << std::endl;
-
 
 	values_proxy env = (*(values_->insert("env"))).second;
 
@@ -69,26 +67,20 @@ request::request( request_rec *r ) :
  	}
 
  	finish_query_args_decode( memory,key,env,&leftovers );
-	
+
+
 	users::user_proxy u = users::get_current_user( r_ );
 
-
-	std::string group = value_map::get_string_value( this->values(),"env.group");
-	unsigned int gid = tmplsql::lexical_cast<unsigned int>( group );
-	if ( gid ) {
-		users::group_proxy gp( users::group::find( gid ) );
-		users::permission_proxy pp = users::permission::find( 3 );
-		if ( gp && pp ) {
-
-			*this << "Testing permission id 3 ( " << pp->name() << " ) for group " << gid << " ( " << gp->name() << " )\n";
-			*this << "Result is: " << pp->has( gp ) << "\n";
-		}
+	if ( u ) {
+		u->populate_vars_tree( values_ );
 	}
 
+	std::string group = value_map::get_string_value( this->values(),"env.group");
 
+	*this << "Cookie = " << users::get_cookie( r_ ) << std::endl;
 
  
-	users::permission::dump_tree ( *this );
+	//	users::permission::dump_tree ( *this );
 
 
 }

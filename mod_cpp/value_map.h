@@ -12,7 +12,6 @@
 
 #include "mod_cpp/gnu.h"
 #include <string>
-#include "omnithread.h"
 
 #include "mod_cpp/values_proxy.h"
 #include <boost/thread/recursive_mutex.hpp>

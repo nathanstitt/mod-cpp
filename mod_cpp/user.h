@@ -10,6 +10,8 @@
 
 #include <boost/thread/recursive_mutex.hpp>
 #include "mod_cpp/tree.h"
+#include "mod_cpp/request.h"
+#include "mod_cpp/value_map.h"
 
 #include "boost/shared_ptr.hpp"
 
@@ -64,8 +66,8 @@ namespace mod_cpp {
 
 			std::list< group_proxy > groups() const;
 
+			void populate_vars_tree( value_map::value_type &vars );
 			~user();
-
 		private:
 			void initialize( id_t id );
 			id_t id_;
