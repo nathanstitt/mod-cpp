@@ -1,0 +1,137 @@
+dnl --------------------------------
+dnl Initialization macros.
+dnl --------------------------------
+AC_INIT( mod_cpp/apache_interface.c )
+AM_CONFIG_HEADER(config.h)
+
+dnl -----------------------------------------------
+dnl Package name and version number (user defined)
+dnl -----------------------------------------------
+
+LIBRARY_NAME=mod_cpp
+
+#release versioning
+MAJOR_VERSION=0
+MINOR_VERSION=7
+MICRO_VERSION=1
+
+#shared library versioning
+LIBRARY_VERSION=1:1:0
+#                       | | |
+#                +------+ | +---+
+#                |        |     |
+#             current:revision:age
+#                |        |     |
+#                |        |     +- increment if interfaces have been added
+#                |        |        set to zero if interfaces have been removed
+#                                  or changed
+#                |        +- increment if source code has changed
+#                |           set to zero if current is incremented
+#                +- increment if interfaces have been added, removed or changed
+
+
+dnl --------------------------------
+dnl Package name and version number
+dnl --------------------------------
+
+AC_SUBST(LIBRARY_VERSION)
+
+PACKAGE=$LIBRARY_NAME
+AC_SUBST(LIBRARY_NAME)
+
+PACKAGE_NAME=$LIBRARY_NAME
+
+VERSION=$MAJOR_VERSION.$MINOR_VERSION.$MICRO_VERSION
+RELEASE=$MAJOR_VERSION.$MINOR_VERSION
+AC_SUBST(RELEASE)
+AC_SUBST(VERSION)
+
+AH_TEMPLATE([MAJOR_VERSION],[major version number of package.])
+AH_TEMPLATE([MINOR_VERSION],[minor version number of package.])
+AH_TEMPLATE([MICRO_VERSION],[micro version number of package.])
+
+AM_INIT_AUTOMAKE($PACKAGE, $VERSION, no-define)
+AC_DEFINE_UNQUOTED(PACKAGE,$PACKAGE)
+
+
+AC_SUBST(PACKAGE_NAME)
+dnl -----------------------------------------------
+dnl Checks for programs.
+dnl -----------------------------------------------
+
+AC_PROG_CC
+AC_PROG_CXX
+AM_PROG_LIBTOOL
+AM_SANITY_CHECK
+
+AC_PATH_PROGS(PERL, perl)
+
+AC_LANG_CPLUSPLUS
+
+AC_ARG_ENABLE(debug,
+     [  --enable-debug          Turn on debugging],
+     [debug=true],[debug=false])
+
+OPTIMIZATION="-O2"
+
+if test x$debug = xtrue; then
+	AH_TEMPLATE([DEBUG],[is building in debug mode enabled.])
+	OPTIMIZATION="-g"
+fi
+AC_SUBST(OPTIMIZATION)
+
+CXXFLAGS="$OPTIMIZATION -Wall"
+CFLAGS="$OPTIMIZATION -Wall"
+dnl -----------------------------------------------
+dnl Generates Makefile's, configuration files and scripts
+dnl -----------------------------------------------
+
+AC_MSG_CHECKING(for httpd)
+AC_ARG_WITH(httpd,   [  --with-httpd Specify path to httpd source directory ],
+[
+	searchfile="$withval/httpd.h"
+	if test -f $searchfile ; then
+		HTTPD_DIR=`cd $withval; pwd`
+		CPPFLAGS="$CPPFLAGS -I$HTTPD_DIR"
+	else
+		AC_MSG_ERROR($searchfile not found)
+	fi
+        AC_MSG_RESULT(found $HTTPD_DIR)
+],[
+	 AC_MSG_RESULT(not given)
+])
+
+
+AC_CHECK_HEADER(httpd.h, ,[
+	AC_MSG_ERROR(httpd.h not found)	
+])
+
+AM_OPTIONS_TMPLSQLCONFIG
+
+AM_CHECK_OMNITHREAD
+
+AM_PATH_TMPLSQLCONFIG(0.2.0, tmplsql=1)
+if test "$tmplsql" != 1; then
+    AC_MSG_ERROR([
+           tmplsql must be installed on your system
+           but tmplsql-config script couldn't be found.
+     
+           Please check that tmplsql-config is in path, the directory
+           where tmplsql libraries are installed (returned by
+           'tmplsql-config --libs' command) is in LD_LIBRARY_PATH or
+           equivalent variable and tmplsql version is 0.2.0 or above.
+    ])
+fi
+
+
+AC_OUTPUT(
+Makefile
+mod_cpp/Makefile
+tests/Makefile
+tests/t/Makefile
+tests/t/mod_cpp
+tests/t/conf/extra.conf.in
+tests/t/handler.t
+)
+
+#le example/handler/Makefile example/input_filter/Makefile example/output_filter/Makefile example/protocol/Makefile test/Makefile test/t/conf/extra.conf

@@ -1,0 +1,1 @@
+LoadModule mod_cpp_module ../../@PACKAGE@/.libs/libmod_cpp.so

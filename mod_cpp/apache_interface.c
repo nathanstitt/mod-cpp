@@ -1,0 +1,51 @@
+/* -*- Mode: C++; tab-width: 8; indent-tabs-mode: t; c-basic-offset: 8 -*- */
+/*
+ * $Id$ 
+ * Copyright (C) 2002 Nathan Stitt  
+ * See file COPYING for use and distribution permission.
+ */
+
+
+
+#include "apache_interface.h"
+
+int set_tmpl_dir( const char* );
+
+static
+void
+mod_cpp_register_hooks( apr_pool_t * p) {
+	ap_hook_handler( mod_cpp_call_handler, NULL, NULL, APR_HOOK_MIDDLE );
+}
+
+
+static
+const char *
+set_template_dir ( cmd_parms *parms, void *mconfig, const char *arg ) {
+	if ( set_tmpl_dir( arg ) ) {
+		return NULL;
+	} else {
+		return "Unable to set template directory.  Are you sure the account the webserver runs under has read permission to the directory?";
+	}
+}
+
+
+
+
+static const
+command_rec mod_cpp_cmds[] = {
+	AP_INIT_TAKE1("mod_cpp_Template_Dir", set_template_dir, NULL, RSRC_CONF,"Set location templates are stored"),
+	{NULL}
+};
+
+
+module AP_MODULE_DECLARE_DATA mod_cpp_module = {
+	STANDARD20_MODULE_STUFF, 
+	NULL,             	/* dir config creater */ 
+	NULL,              	/* dir merger --- default is to override */
+	NULL,      		/* server config */ 
+	NULL,                   /* merge server configs */ 
+	mod_cpp_cmds,  	       	/* command apr_table_t */
+	mod_cpp_register_hooks  /* register hooks */  
+};
+
+
