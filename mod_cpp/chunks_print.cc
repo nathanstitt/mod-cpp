@@ -27,12 +27,22 @@ print::output( request& stream  ){
 
 	value_map::const_iterator it = vars.find( name_ );
 
-	if ( it != vars.end() ){
-		stream <<  (*it).first;
+	if ( it != vars.end() ) {
+		if ( (*it).second ){
+			value_map::iterator value = (*it).second->begin();
+			if ( (*it).second->end() != value ){
+				stream << (*value).first;
+			} else {
+				stream << "<b> [ key had no value associated with it ] </b>";
+			}
+		} else {
+			stream << "<b> [ key had no value associated with it ] </b>";
+		}
+	} else {
+		stream << "<b> [ key not found ] </b>";
 	}
-
-	stream << "OUTPUT PRINT " << name_ << " ";
-	return self_++;
+	iterator temp = self_;
+	return  ++temp;
 }
 
 

@@ -57,17 +57,17 @@ value_map::end() const {
 
 void
 value_map::merge( const value_map &vm ){
+	boost::mutex::scoped_lock scoped_lock(mutex_);
 	for ( const_iterator it = vm.begin(); vm.end() != it; ++it ){
-		iterator found =  this->find( (*it).first );
+		iterator found = values_.find( (*it).first );
 		if ( this->end() == found ){
-			this->insert( it );
+			values_.insert( std::pair<key_type, value_type >( (*it).first,(*it).second ) );
 		} else if ( (*it).second &&  (*found).second ) {
 			(*found).second->merge( *(*it).second );
 		} else if ( (*it).second && ! (*found).second ) {
 			(*found).second = (*it).second;
 		}
 	}
-
 }
 
 value_map::iterator
@@ -78,16 +78,20 @@ value_map::insert( const std::string &value ){
 value_map::iterator
 value_map::insert( const const_iterator &val ){
 	boost::mutex::scoped_lock scoped_lock(mutex_);
-	storage_type::iterator it = values_.find( (*val).first );
 
-	if ( it != values_.end()  ){
-		if (  (*it).second && (*val).second ) {
-			(*it).second->merge( *(*it).second );
-		} else if ( (*val).second ){
-			(*it).second = (*val).second;
+	storage_type::iterator it = this->end();
+
+	if ( val != values_.end() ) {
+		it = values_.find( (*val).first );
+		if ( it != values_.end()  ){
+			if (  (*it).second && (*val).second ) {
+				(*it).second->merge( *(*it).second );
+			} else if ( (*val).second ){
+				(*it).second = (*val).second;
+			}
+		} else {
+			it = ( values_.insert( std::pair<key_type, value_type >( (*it).first,(*it).second ) ) ).first;
 		}
-	} else {
-		it = ( values_.insert( std::pair<key_type, value_type >( (*it).first,(*it).second ) ) ).first;
 	}
 	return it;
 }

@@ -14,6 +14,8 @@
 #include "mod_cpp/functions.h"
 #include "mod_cpp/html_snippet.h"
 
+static mod_cpp::html_snippet *snip = 0;
+
 int
 mod_cpp_call_handler( request_rec *r ) {
 
@@ -27,14 +29,15 @@ mod_cpp_call_handler( request_rec *r ) {
 	apr_table_setn(r->headers_out, "Server", server.c_str() );
 
 
+	if ( ! snip ){
+		snip = new mod_cpp::html_snippet("out.html");
+	}
+
 	mod_cpp::request req(r);
-	req << "Cache Timeout set to: " << ( mod_cpp::tmpl_cache_time() / 60 ) << " Minutes\n";
+	
+	//	snip.refresh();
 
-
-	mod_cpp::html_snippet snip("out.html");
-	req << "Loaded out.html - status is: " << snip.good() << std::endl;
-
-	req << snip;
+	req << *snip;
 
 	try {
 		//		req.dump();

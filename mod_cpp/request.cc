@@ -41,16 +41,6 @@ request::request( request_rec *r ) :
 
 	this->rdbuf( &output_buffer_ );
 
-	values_.insert("title","Fuck Off");
-
-
-	*this << " --- REQUEST Vals ---\n";
-	for ( value_map::iterator it = values_.begin(); it != values_.end(); ++it ){
-		*this << "     " << (*it).first << std::endl;		
-	}
-
-
-
 	char *leftovers = 0;
 
 	std::string key,memory;
@@ -61,6 +51,7 @@ request::request( request_rec *r ) :
 		char buf[ENV_READ_LEN];
 		while( (len_read =  ap_get_client_block(r_, buf, sizeof(buf)-1) ) > 0) {
 			buf[len_read]='\0';
+
 			decode_query_args( buf,memory,key,values_,&leftovers );
 		}
 	} else {
@@ -96,10 +87,6 @@ request::domain(){
 
 request_values&
 request::values(){
-	*this << " --- REQUEST Vals ---\n";
-	for ( value_map::iterator it = values_.begin(); it != values_.end(); ++it ){
-		*this << "     " << (*it).first << std::endl;		
-	}
 	return values_;
 }
 

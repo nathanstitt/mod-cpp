@@ -82,7 +82,11 @@ mod_cpp::parse_html_snippet( std::ifstream& file ){
 		memory.resize( memory.size() - 1 );
 		chunks.push_back ( new mod_cpp::chunks::text( line_number, chunks.end(), memory ) );
 	}
-
+	for ( mod_cpp::chunks::base::iterator it = chunks.begin(); chunks.end() != it; ++it ){
+		if ( ! (*it)->set_location(it) ){
+			std::cerr << "Failed to set location for chunk " << *it << std::endl;
+		}
+	}
 	return chunks;
 }
 
@@ -129,8 +133,6 @@ mod_cpp::value_map
 split_values( const std::string& str ) {
 	mod_cpp::value_map vals;
 
-	std::cerr << std::endl << "Split Values: " << str << std::endl;
-
 	boost::escaped_list_separator<char> pair_sep( '\\',  ',', '\"');
 	boost::tokenizer< boost::escaped_list_separator<char> > pairs_tok( str ,pair_sep );
 
@@ -138,7 +140,6 @@ split_values( const std::string& str ) {
 
 	for( boost::tokenizer< boost::escaped_list_separator<char> >::iterator pair = pairs_tok.begin();  pairs_tok.end() != pair; ++pair ){
 		
-		std::cerr << "First pair " << *pair << std::endl;
 		boost::tokenizer< boost::escaped_list_separator<char> > key_val_tok( *pair ,key_val_sep );
 
 		boost::tokenizer< boost::escaped_list_separator<char> >::iterator key_val = key_val_tok.begin();
@@ -148,18 +149,10 @@ split_values( const std::string& str ) {
 			key = *key_val;
 		}
 		++key_val;
-		std::cerr << "     " << key << std::endl;
-
-		if ( key_val_tok.end() != ++key_val ) {
-			std::cerr << "     " << *key_val << std::endl;
+		if ( key_val_tok.end() != key_val ) {
 			vals.insert( key, *key_val );
 		}
 
-	}
-
-
-	for ( mod_cpp::value_map::iterator it = vals.begin(); it != vals.end(); ++it ){
-		std::cerr << "     " << (*it).first << std::endl;		
 	}
 
 	return vals;

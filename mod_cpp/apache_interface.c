@@ -55,7 +55,7 @@ add_handler(cmd_parms *cmd, void *config,
 static const
 command_rec mod_cpp_cmds[] = {
 	AP_INIT_TAKE1("mod_cpp_template_dir", set_template_dir, NULL, RSRC_CONF,"Set location templates are stored"),
-	AP_INIT_TAKE1("mod_cpp_tmpl_cache_timeout_minutes", set_tmpl_cache_time, NULL, RSRC_CONF,"Set number of minutes that templates should be cached"),
+	AP_INIT_TAKE1("mod_cpp_tmpl_cache_minutes", set_tmpl_cache_time, NULL, RSRC_CONF,"Set number of minutes that templates should be cached"),
 	AP_INIT_TAKE2("load_mod_cpp_handler", add_handler, NULL, RSRC_CONF,"Load mod_cpp handler module"),
 	{NULL}
 };

@@ -36,6 +36,7 @@ namespace mod_cpp {
 	private:
 		std::string location_;
 		time_t last_read_time_;
+		mutable boost::mutex mutex_;
 		bool good_;
 		chunks::base::storage_type chunks_;
 		snippet_args args_;

@@ -9,9 +9,10 @@
 #include <unistd.h>
 #include "config.h"
 #include "boost/lexical_cast.hpp"
+#include <iostream>
 
 static std::string tmpl_dir_;
-static time_t tmpl_cache_time_;
+static time_t tmpl_cache_time_ = 0;
 
 std::string&
 mod_cpp::tmpl_dir(){

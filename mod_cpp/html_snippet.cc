@@ -18,17 +18,22 @@ using namespace mod_cpp;
 html_snippet::html_snippet( const std::string location ) : 
 	location_ (  tmpl_dir() + "/" + location )
 {
+	last_read_time_ = time(0);
 	this->refresh( true );
 }
 
 bool
 html_snippet::refresh( bool force ){
+
 	if ( ( ( last_read_time_ + tmpl_cache_time() ) > time(0) ) || force ) {
 		std::ifstream file( location_.c_str() );
 		if ( file.is_open() ){
 			this->clear_chunks();
-			chunks_ = parse_html_snippet( file );
-			good_=chunks_.size();
+			{
+				boost::mutex::scoped_lock scoped_lock(mutex_);
+				chunks_ = parse_html_snippet( file );
+				good_=chunks_.size();
+			}
 		} else {
 			good_=false;
 		}
@@ -85,15 +90,36 @@ html_snippet::args() {
 
 void
 html_snippet::output_yourself( request& req ) {
-	req << "ouputing html_snippet - one vals " << this << std::endl;
-	for ( chunks::base::storage_type::iterator it=chunks_.begin(); it != chunks_.end(); ++it ){
+	// make a quick check if we need to refresh or not
+	this->refresh();
+	boost::mutex::scoped_lock scoped_lock(mutex_);
+	req << "ouputing html_snippet " << location_ << " - last refresh =  " << time(0) - last_read_time_ << " seconds ago " << std::endl;
+
+	chunks::base::storage_type::iterator it=chunks_.begin();
+
+	req << "it " << *it << std::endl;
+	it = (*it)->output( req );
+	req << "it " << *it << std::endl;
+	if ( it == chunks_.end() ){
+		req << "end reached\n";	
+	} else {
+		req << "end NOT reached\n" << *it << std::endl;
 		(*it)->output( req );
 	}
+	//	it = (*it)->output( req );
+
+	//	for ( 	chunks::base::storage_type::iterator it=chunks_.begin(); chunks_.end() != it ; it = (*it)->output( req ) ) { }
+	
+
+// 	for ( chunks::base::storage_type::iterator it=chunks_.begin(); it != chunks_.end(); ++it ){
+// 		(*it)->output( req );
+// 	}
 
 }
 
 void
 html_snippet::clear_chunks(){
+	boost::mutex::scoped_lock scoped_lock(mutex_);
 	for ( chunks::base::storage_type::iterator it=chunks_.begin(); it != chunks_.end(); ++it ){
 		delete ( *it );
 	}

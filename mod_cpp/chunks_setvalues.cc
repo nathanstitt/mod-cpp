@@ -22,26 +22,11 @@ setvalues::setvalues( unsigned int line_number, const iterator& end, const value
 
 setvalues::iterator
 setvalues::output( request& stream ){
-
-
-
 	request_values &vars = stream.values();
-
-
-	stream << " --- My Vals ---\n";
-	for ( value_map::iterator it = values_.begin(); it != values_.end(); ++it ){
-		stream << "     " << (*it).first << std::endl;		
-	}
-
 	vars.merge( values_ );
-
-	stream << " --- Req Vals ---\n";
-	for ( value_map::iterator it = vars.begin(); it != vars.end(); ++it ){
-		stream << "     " << (*it).first << std::endl;		
-	}
-
-	//	values_.merge( vals );
-	return self_++;
+	
+	iterator temp = self_;
+	return  ++temp;
 }
 
 

@@ -23,7 +23,8 @@ text::text( unsigned int line_number, const iterator& end, const std::string& te
 text::iterator
 text::output( request& stream ){
 	stream << text_;
-	return self_++;
+	iterator temp = self_;
+	return  ++temp;
 }
 
 
